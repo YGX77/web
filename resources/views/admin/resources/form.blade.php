@@ -72,7 +72,7 @@
     </div>
     <p><button class="btn">حفظ</button></p>
 </form>
-@if($record->exists && $record instanceof \App\Models\User && auth()->user()->can('roles.manage') && ! $record->isAdmin())
+@if($record->exists && $record instanceof \App\Models\User && auth()->user()->can('roles.manage') && ! $record->isAdmin() && feature('impersonation'))
     <form method="post" action="{{ route('admin.users.impersonate', $record) }}" class="section">@csrf<button class="btn btn-outline" data-confirm="الدخول بحساب هذا المستخدم؟">الدخول بحساب المستخدم (للدعم)</button></form>
 @endif
 @endsection

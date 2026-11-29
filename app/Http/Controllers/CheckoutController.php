@@ -16,8 +16,9 @@ class CheckoutController extends Controller
 
     private function item(string $type, $id): Model
     {
-        $item = $type === 'course' ? Course::findOrFail($id) : Package::findOrFail($id);
-        abort_unless($item->status === 'published', 404);
+        $item = $type === 'course' ? Course::published()->findOrFail($id) : Package::published()->findOrFail($id);
+        abort_if($item instanceof Package && ! feature($item->type === 'subscription' ? 'subscriptions' : 'packages'), 404);
+        abort_if($item->effectivePrice() <= 0 && ! feature('free_enrollment'), 404);
 
         return $item;
     }
@@ -25,7 +26,7 @@ class CheckoutController extends Controller
     private function methods(): array
     {
         $methods = collect($this->gateways->enabled())->map(fn ($g) => $g->label())->all();
-        if (filled(setting('bank_details'))) {
+        if (filled(setting('bank_details')) && feature('bank_transfer')) {
             $methods['bank_transfer'] = 'تحويل بنكي';
         }
 

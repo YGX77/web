@@ -39,14 +39,15 @@
         @include('partials.brand', ['id' => 'h'])
         <nav class="main-nav" id="main-nav">
             @foreach([
-                'home' => ['الرئيسية', 'home'],
-                'courses.index' => ['الدورات', 'courses.*'],
-                'packages.index' => ['الباقات', 'packages.*'],
-                'events.index' => ['الفعاليات', 'events.*'],
-                'founder' => ['الدكتور أحمد جاد', 'founder'],
-                'about' => ['من نحن', 'about'],
-                'blog.index' => ['المدونة', 'blog.*'],
-            ] as $route => [$label, $pattern])
+                'home' => ['الرئيسية', 'home', null],
+                'courses.index' => ['الدورات', 'courses.*', null],
+                'packages.index' => ['الباقات', 'packages.*', feature('packages') || feature('subscriptions') ? null : 'packages'],
+                'events.index' => ['الفعاليات', 'events.*', 'events'],
+                'founder' => ['الدكتور أحمد جاد', 'founder', 'founder'],
+                'about' => ['من نحن', 'about', 'about'],
+                'blog.index' => ['المدونة', 'blog.*', 'blog'],
+            ] as $route => [$label, $pattern, $flag])
+                @continue($flag && ! feature($flag))
                 <a href="{{ route($route) }}" @class(['active' => request()->routeIs($pattern)])>{{ __($label) }}</a>
             @endforeach
             @guest<a href="{{ route('login') }}" class="show-sm">{{ __('تسجيل الدخول') }}</a>@endguest
@@ -54,15 +55,15 @@
         <div class="user-nav">
             <a href="{{ route('courses.index') }}" class="icon-btn hide-sm" aria-label="{{ __('بحث') }}">@include('partials.icon', ['name' => 'search'])</a>
             @auth
-                @php($unread = auth()->user()->unreadNotifications()->count())
-                <a href="{{ route('student.notifications') }}" class="icon-btn" aria-label="{{ __('الإشعارات') }}">@include('partials.icon', ['name' => 'bell'])@if($unread)<span class="badge">{{ $unread }}</span>@endif</a>
+                @php($unread = feature('notify_database') ? auth()->user()->unreadNotifications()->count() : 0)
+                @feature('notify_database')<a href="{{ route('student.notifications') }}" class="icon-btn" aria-label="{{ __('الإشعارات') }}">@include('partials.icon', ['name' => 'bell'])@if($unread)<span class="badge">{{ $unread }}</span>@endif</a>@endfeature
                 @if(auth()->user()->isStaff())<a href="{{ route('admin.dashboard') }}" class="hide-sm">{{ __('لوحة الإدارة') }}</a>@endif
                 <a href="{{ route('student.dashboard') }}" class="btn btn-sm">{{ __('حسابي') }}</a>
             @else
                 <a href="{{ route('login') }}" class="hide-sm">{{ __('تسجيل الدخول') }}</a>
-                <a href="{{ route('register') }}" class="btn btn-sm">{{ __('ابدأ الآن') }}</a>
+                @feature('registration')<a href="{{ route('register') }}" class="btn btn-sm">{{ __('ابدأ الآن') }}</a>@else<a href="{{ route('login') }}" class="btn btn-sm show-sm-inline">{{ __('دخول') }}</a>@endfeature
             @endauth
-            @if(count(config('app.enabled_locales')) > 1)
+            @if(count(config('app.enabled_locales')) > 1 && feature('language_switch'))
                 <span class="lang hide-sm">
                     @foreach(config('app.enabled_locales') as $code)<a href="?lang={{ $code }}">{{ $locales[$code]['name'] ?? $code }}</a> @endforeach
                 </span>
@@ -79,13 +80,13 @@
             <aside class="student-nav">
                 <a href="{{ route('student.dashboard') }}" @class(['active' => request()->routeIs('student.dashboard')])>{{ __('لوحة التحكم') }}</a>
                 <a href="{{ route('student.courses') }}" @class(['active' => request()->routeIs('student.courses')])>{{ __('دوراتي وقاعة التعلم') }}</a>
-                <a href="{{ route('student.schedule') }}" @class(['active' => request()->routeIs('student.schedule')])>{{ __('المواعيد والتسجيلات') }}</a>
-                <a href="{{ route('student.favorites') }}" @class(['active' => request()->routeIs('student.favorites')])>{{ __('الدروس المفضلة') }}</a>
-                <a href="{{ route('student.certificates') }}" @class(['active' => request()->routeIs('student.certificates')])>{{ __('شهاداتي') }}</a>
+                @feature('live_sessions')<a href="{{ route('student.schedule') }}" @class(['active' => request()->routeIs('student.schedule')])>{{ __('المواعيد والتسجيلات') }}</a>@endfeature
+                @feature('favorites')<a href="{{ route('student.favorites') }}" @class(['active' => request()->routeIs('student.favorites')])>{{ __('الدروس المفضلة') }}</a>@endfeature
+                @feature('certificates')<a href="{{ route('student.certificates') }}" @class(['active' => request()->routeIs('student.certificates')])>{{ __('شهاداتي') }}</a>@endfeature
                 <a href="{{ route('student.orders') }}" @class(['active' => request()->routeIs('student.orders*')])>{{ __('تسجيلاتي ومدفوعاتي') }}</a>
-                <a href="{{ route('student.notifications') }}" @class(['active' => request()->routeIs('student.notifications')])>{{ __('الإشعارات') }}</a>
-                <a href="{{ route('student.support') }}" @class(['active' => request()->routeIs('student.support*')])>{{ __('الدعم الفني والإداري') }}</a>
-                <a href="{{ route('student.affiliate') }}" @class(['active' => request()->routeIs('student.affiliate')])>{{ __('التسويق بالعمولة') }}</a>
+                @feature('notify_database')<a href="{{ route('student.notifications') }}" @class(['active' => request()->routeIs('student.notifications')])>{{ __('الإشعارات') }}</a>@endfeature
+                @feature('support_tickets')<a href="{{ route('student.support') }}" @class(['active' => request()->routeIs('student.support*')])>{{ __('الدعم الفني والإداري') }}</a>@endfeature
+                @feature('affiliates')<a href="{{ route('student.affiliate') }}" @class(['active' => request()->routeIs('student.affiliate')])>{{ __('التسويق بالعمولة') }}</a>@endfeature
                 <a href="{{ route('student.profile') }}" @class(['active' => request()->routeIs('student.profile')])>{{ __('الملف الشخصي') }}</a>
             </aside>
             <section class="student-content">@yield('student')</section>
@@ -112,24 +113,25 @@
         <div>
             <h4>{{ __('التعلم') }}</h4>
             <a href="{{ route('courses.index') }}">{{ __('الدورات والبرامج') }}</a>
-            <a href="{{ route('packages.index') }}">{{ __('الباقات والاشتراكات') }}</a>
-            <a href="{{ route('events.index') }}">{{ __('الفعاليات والمحاضرات') }}</a>
-            <a href="{{ route('library.index') }}">{{ __('المكتبة التعليمية') }}</a>
+            @if(feature('packages') || feature('subscriptions'))<a href="{{ route('packages.index') }}">{{ __('الباقات والاشتراكات') }}</a>@endif
+            @feature('events')<a href="{{ route('events.index') }}">{{ __('الفعاليات والمحاضرات') }}</a>@endfeature
+            @feature('library')<a href="{{ route('library.index') }}">{{ __('المكتبة التعليمية') }}</a>@endfeature
         </div>
         <div>
             <h4>{{ __('المعهد') }}</h4>
-            <a href="{{ route('about') }}">{{ __('من نحن') }}</a>
-            <a href="{{ route('founder') }}">{{ __('الدكتور أحمد جاد') }}</a>
-            <a href="{{ route('blog.index') }}">{{ __('المدونة') }}</a>
-            <a href="{{ route('testimonials.index') }}">{{ __('آراء المتدربين') }}</a>
+            @feature('about')<a href="{{ route('about') }}">{{ __('من نحن') }}</a>@endfeature
+            @feature('founder')<a href="{{ route('founder') }}">{{ __('الدكتور أحمد جاد') }}</a>@endfeature
+            @feature('blog')<a href="{{ route('blog.index') }}">{{ __('المدونة') }}</a>@endfeature
+            @feature('testimonials')<a href="{{ route('testimonials.index') }}">{{ __('آراء المتدربين') }}</a>@endfeature
         </div>
         <div>
             <h4>{{ __('الدعم') }}</h4>
-            <a href="{{ route('faq') }}">{{ __('الأسئلة الشائعة') }}</a>
-            <a href="{{ route('contact') }}">{{ __('اتصل بنا') }}</a>
-            <a href="{{ route('certificates.verify') }}">{{ __('التحقق من الشهادات') }}</a>
-            @auth<a href="{{ route('student.support') }}">{{ __('الدعم الفني') }}</a>@endauth
+            @feature('faq')<a href="{{ route('faq') }}">{{ __('الأسئلة الشائعة') }}</a>@endfeature
+            @feature('contact')<a href="{{ route('contact') }}">{{ __('اتصل بنا') }}</a>@endfeature
+            @feature('certificate_verify')<a href="{{ route('certificates.verify') }}">{{ __('التحقق من الشهادات') }}</a>@endfeature
+            @auth @feature('support_tickets')<a href="{{ route('student.support') }}">{{ __('الدعم الفني') }}</a>@endfeature @endauth
         </div>
+        @feature('newsletter')
         <div>
             <h4>{{ __('اشترك في النشرة البريدية') }}</h4>
             <p>{{ __('احصل على أحدث الدورات والفعاليات والعروض.') }}</p>
@@ -140,13 +142,14 @@
                 <button class="btn" aria-label="{{ __('اشترك') }}">@include('partials.icon', ['name' => 'arrow'])</button>
             </form>
         </div>
+        @endfeature
     </div>
     <div class="container copyright">
         <span>© {{ date('Y') }} {{ setting('site_name', config('app.name')) }} · {{ __('أسسه الدكتور أحمد جاد أبو الوفا') }}</span>
-        <span><a href="{{ route('faq') }}">{{ __('سياسة الخصوصية') }}</a><a href="{{ route('faq') }}">{{ __('شروط الاستخدام') }}</a></span>
+        @feature('faq')<span><a href="{{ route('faq') }}">{{ __('سياسة الخصوصية') }}</a><a href="{{ route('faq') }}">{{ __('شروط الاستخدام') }}</a></span>@endfeature
     </div>
 </footer>
-@if(setting('contact_whatsapp'))
+@if(setting('contact_whatsapp') && feature('whatsapp_button'))
     <a class="wa-float" href="https://wa.me/{{ setting('contact_whatsapp') }}" target="_blank" rel="noopener" aria-label="WhatsApp">@include('partials.icon', ['name' => 'whatsapp'])</a>
 @endif
 @if(config('app.static_export'))

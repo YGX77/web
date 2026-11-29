@@ -15,21 +15,21 @@
             </div>
         @endif
 
-        @if($upcomingLive->isNotEmpty())
+        @if($upcomingLive->isNotEmpty() && feature('live_sessions'))
             <div class="box">
                 <h2>المحاضرات المباشرة القادمة</h2>
                 <ul>@foreach($upcomingLive as $live)<li><a href="{{ route('learn.lesson', [$course, $live]) }}">{{ $live->title }}</a> — {{ $live->live_starts_at->format('Y-m-d H:i') }} @if($live->isLiveNow())<span class="badge">مباشر الآن</span>@endif</li>@endforeach</ul>
             </div>
         @endif
 
-        @php($courseQuizzes = $course->quizzes->whereNull('module_id'))
+        @php($courseQuizzes = feature('quizzes') ? $course->quizzes->whereNull('module_id') : collect())
         @if($courseQuizzes->isNotEmpty())
             <div class="box"><h2>الاختبارات والتقييمات</h2>
                 <ul>@foreach($courseQuizzes as $quiz)<li><a href="{{ route('quizzes.show', [$course, $quiz]) }}">{{ $quiz->title }}</a> @if(in_array($quiz->id, $passedQuizzes))<span class="done">✔ تم الاجتياز</span>@elseif($quiz->is_required)<span class="tag">إلزامي</span>@endif</li>@endforeach</ul>
             </div>
         @endif
 
-        @if($course->certificate_enabled)
+        @if($course->certificate_enabled && feature('certificates'))
             <div class="box">
                 <h2>الشهادة</h2>
                 @if($certificate)

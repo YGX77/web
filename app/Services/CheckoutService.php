@@ -33,7 +33,7 @@ class CheckoutService
         $error = null;
         $discount = 0.0;
 
-        if (filled($couponCode)) {
+        if (filled($couponCode) && feature('coupons')) {
             $coupon = Coupon::whereRaw('UPPER(code) = ?', [mb_strtoupper(trim($couponCode))])->first();
             $error = $coupon ? $coupon->rejectionReason($user, $item, $subtotal) : 'كود الخصم غير صحيح.';
             if ($error) {
@@ -54,7 +54,7 @@ class CheckoutService
 
     public function maxInstallments(Model $item): int
     {
-        return $item->allow_installments ? max(1, (int) $item->max_installments) : 1;
+        return feature('installments') && $item->allow_installments ? max(1, (int) $item->max_installments) : 1;
     }
 
     public function createOrder(User $user, Model $item, ?string $couponCode, int $installments, string $method, ?int $cookieAffiliateId = null): Order
@@ -119,7 +119,7 @@ class CheckoutService
     private function resolveAffiliate(User $user, ?Coupon $coupon, ?int $cookieAffiliateId): ?int
     {
         $id = $coupon?->affiliate_id ?? $user->referred_by ?? $cookieAffiliateId;
-        if (! $id) {
+        if (! $id || ! feature('affiliates')) {
             return null;
         }
         $affiliate = Affiliate::find($id);
@@ -262,7 +262,7 @@ class CheckoutService
 
     private function recordCommission(Order $order, Payment $payment): void
     {
-        if (! $order->affiliate_id || $payment->amount <= 0) {
+        if (! $order->affiliate_id || $payment->amount <= 0 || ! feature('affiliates')) {
             return;
         }
         $affiliate = $order->affiliate;

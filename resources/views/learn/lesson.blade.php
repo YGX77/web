@@ -5,7 +5,7 @@
     <div class="stack">
         <div class="row between">
             <h1>{{ $lesson->title }}</h1>
-            @if($hasAccess)
+            @if($hasAccess && feature('favorites'))
                 <form method="post" action="{{ route('learn.favorite', $lesson) }}">@csrf<button class="btn btn-outline btn-sm">{{ $isFavorite ? '★ في المفضلة' : '☆ أضف للمفضلة' }}</button></form>
             @endif
         </div>
@@ -32,15 +32,15 @@
             </div>
         @elseif($lesson->video_url)
             @if($lesson->isDirectVideo())
-                <div class="player"><video controls controlsList="nodownload" src="{{ $lesson->video_url }}" @if($hasAccess) data-progress-url="{{ route('learn.progress', $lesson) }}" data-resume="{{ $progress?->position_seconds ?? 0 }}" @endif></video></div>
+                <div class="player"><video controls controlsList="nodownload" src="{{ $lesson->video_url }}" @if($hasAccess && feature('lesson_resume')) data-progress-url="{{ route('learn.progress', $lesson) }}" data-resume="{{ $progress?->position_seconds ?? 0 }}" @endif></video></div>
             @else
-                <div class="player"><iframe src="{{ $lesson->embedUrl() }}{{ $progress?->position_seconds ? '&start='.$progress->position_seconds : '' }}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
+                <div class="player"><iframe src="{{ $lesson->embedUrl() }}{{ $progress?->position_seconds && feature('lesson_resume') ? '&start='.$progress->position_seconds : '' }}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe></div>
             @endif
         @endif
 
         @if($lesson->content)<div class="lesson-content">{!! $lesson->content !!}</div>@endif
 
-        @if($lesson->attachments->isNotEmpty())
+        @if($lesson->attachments->isNotEmpty() && feature('downloads'))
             <div class="box"><h3>الملفات والمواد التعليمية</h3>
                 <ul>@foreach($lesson->attachments as $file)<li><a href="{{ route('learn.download', $file) }}" target="_blank">{{ $file->title }}</a> <span class="muted small">{{ $file->downloadable ? 'تحميل' : 'عرض فقط' }}</span></li>@endforeach</ul>
             </div>
@@ -59,6 +59,7 @@
                 </form>
             </div>
 
+            @feature('notes')
             <div class="box">
                 <h3>ملاحظاتي</h3>
                 <form method="post" action="{{ route('learn.note', $lesson) }}" class="stack">@csrf<textarea name="body" placeholder="اكتب ملاحظة خاصة بهذا الدرس..." required></textarea><button class="btn btn-sm">حفظ الملاحظة</button></form>
@@ -69,6 +70,7 @@
                     </div>
                 @endforeach
             </div>
+            @endfeature
         @else
             <div class="alert info">هذا درس معاينة مجاني. <a href="{{ route('courses.show', $course) }}">سجّل في الدورة</a> للوصول إلى كامل المحتوى.</div>
         @endif

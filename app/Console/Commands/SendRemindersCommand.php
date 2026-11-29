@@ -22,7 +22,7 @@ class SendRemindersCommand extends Command
         $sent = 0;
 
         // Live lessons starting within the next 24h and the next hour.
-        foreach ([24 * 60 => 'غداً', 60 => 'خلال ساعة'] as $minutes => $when) {
+        foreach (! feature('reminders_live') || ! feature('live_sessions') ? [] : [24 * 60 => 'غداً', 60 => 'خلال ساعة'] as $minutes => $when) {
             $lessons = Lesson::with('course')->where('type', 'live')
                 ->whereBetween('live_starts_at', [now()->addMinutes($minutes - 60), now()->addMinutes($minutes)])->get();
             foreach ($lessons as $lesson) {
@@ -43,7 +43,7 @@ class SendRemindersCommand extends Command
         }
 
         // Events in the next 24h.
-        $events = Event::where('status', 'published')->whereBetween('starts_at', [now()->addHours(23), now()->addHours(24)])->get();
+        $events = ! feature('reminders_live') || ! feature('events') ? collect() : Event::where('status', 'published')->whereBetween('starts_at', [now()->addHours(23), now()->addHours(24)])->get();
         foreach ($events as $event) {
             if (! Cache::add("reminder:event:{$event->id}", true, now()->addDays(2))) {
                 continue;
@@ -57,7 +57,7 @@ class SendRemindersCommand extends Command
         }
 
         // Installments due in 3 days or overdue (once per day).
-        if (now()->hour === 9 || $this->option('verbose')) {
+        if (feature('reminders_installments') && (now()->hour === 9 || $this->option('verbose'))) {
             $payments = Payment::with(['order', 'user'])->where('status', 'due')->where('due_date', '<=', today()->addDays(3))
                 ->whereHas('order', fn ($q) => $q->where('status', 'partially_paid'))->get();
             foreach ($payments as $payment) {

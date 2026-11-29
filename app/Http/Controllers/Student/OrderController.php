@@ -26,7 +26,7 @@ class OrderController extends Controller
         return view('student.order', [
             'order' => $order,
             'gateways' => collect($gateways->enabled())->map->label()->all(),
-            'bankDetails' => setting('bank_details'),
+            'bankDetails' => feature('bank_transfer') ? setting('bank_details') : null,
         ]);
     }
 

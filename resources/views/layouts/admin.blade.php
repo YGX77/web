@@ -18,10 +18,11 @@
         <a href="{{ route('admin.dashboard') }}" class="logo">@include('partials.logo-mark', ['id' => 'a']) لوحة الإدارة</a>
         <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>الرئيسية</a>
         @foreach(config('admin.menu') as $group => $items)
-            @php($visible = collect($items)->filter(fn ($i) => auth()->user()->can($i[2])))
+            @php($visible = collect($items)->filter(fn ($i) => auth()->user()->can($i[2]) && (! isset($i[3]) || feature($i[3]))))
             @if($visible->isNotEmpty())
                 <div class="menu-group">{{ $group }}</div>
-                @foreach($visible as $label => [$route, $params, $perm])
+                @foreach($visible as $label => $item)
+                    @php([$route, $params] = $item)
                     @php($url = route($route, $params))
                     <a href="{{ $url }}" @class(['active' => url()->current() === $url])>{{ $label }}</a>
                 @endforeach

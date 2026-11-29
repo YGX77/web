@@ -27,13 +27,20 @@ class LearnController extends Controller
         if ($this->access->canAccessCourse($user, $course)) {
             return redirect()->route('learn.course', $course);
         }
-        if ($this->access->enrollThroughSubscription($user, $course)) {
+        if (feature('subscriptions') && $this->access->enrollThroughSubscription($user, $course)) {
             return redirect()->route('learn.course', $course)->with('success', 'تم فتح الدورة ضمن اشتراكك.');
         }
         if ($course->isFree()) {
+            if (! feature('free_enrollment')) {
+                return back()->with('error', 'التسجيل في الدورات المجانية متوقف حالياً.');
+            }
             $checkout->createOrder($user, $course, null, 1, 'free');
 
             return redirect()->route('learn.course', $course)->with('success', 'تم تسجيلك في الدورة.');
+        }
+
+        if (! feature('paid_enrollment')) {
+            return back()->with('error', 'التسجيل في هذه الدورة مغلق حالياً.');
         }
 
         return redirect()->route('checkout.show', ['course', $course->id]);
@@ -42,7 +49,7 @@ class LearnController extends Controller
     private function ensureAccess(Request $request, Course $course): void
     {
         $user = $request->user();
-        if (! $this->access->canAccessCourse($user, $course) && ! $this->access->enrollThroughSubscription($user, $course)) {
+        if (! $this->access->canAccessCourse($user, $course) && ! (feature('subscriptions') && $this->access->enrollThroughSubscription($user, $course))) {
             abort(redirect()->route('courses.show', $course)->with('error', 'يجب التسجيل في الدورة للوصول إلى محتواها، أو أن صلاحية وصولك قد انتهت.'));
         }
     }
@@ -70,7 +77,7 @@ class LearnController extends Controller
     {
         abort_unless($lesson->course_id === $course->id, 404);
         $user = $request->user();
-        if (! $lesson->is_preview) {
+        if (! ($lesson->is_preview && feature('lesson_preview'))) {
             $this->ensureAccess($request, $course);
         }
         if ($unlock = $this->access->dripAvailableAt($user, $lesson)) {

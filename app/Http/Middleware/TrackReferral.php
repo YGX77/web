@@ -14,7 +14,7 @@ class TrackReferral
     {
         $response = $next($request);
 
-        if ($code = $request->query('ref')) {
+        if (($code = $request->query('ref')) && feature('affiliates')) {
             $affiliate = Affiliate::where('code', $code)->where('status', 'active')->first();
             if ($affiliate && $request->cookie('ref') !== (string) $affiliate->id) {
                 $affiliate->increment('clicks');

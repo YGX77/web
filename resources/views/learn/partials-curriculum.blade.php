@@ -14,7 +14,7 @@
                         </span>
                     </li>
                 @endforeach
-                @foreach($module->quizzes ?? [] as $quiz)
+                @foreach(feature('quizzes') ? ($module->quizzes ?? []) : [] as $quiz)
                     <li><a href="{{ route('quizzes.show', [$course, $quiz]) }}">📝 {{ $quiz->title }}</a>@if(in_array($quiz->id, $passedQuizzes ?? []))<span class="done">✔</span>@endif</li>
                 @endforeach
             </ul>

@@ -51,7 +51,7 @@ class AuthController extends Controller
             'phone' => $data['phone'] ?? null,
             'password' => $data['password'],
             'role_id' => Role::where('name', config('lms.default_role'))->value('id'),
-            'referred_by' => $request->cookie('ref') ? (int) $request->cookie('ref') : null,
+            'referred_by' => $request->cookie('ref') && feature('affiliates') ? (int) $request->cookie('ref') : null,
         ]);
 
         Auth::login($user);

@@ -9,6 +9,6 @@
         <label class="checkbox"><input type="checkbox" name="remember" value="1"> تذكرني</label>
         <button class="btn btn-block">دخول</button>
     </form>
-    <p class="row between"><a href="{{ route('password.request') }}">نسيت كلمة المرور؟</a><a href="{{ route('register') }}">إنشاء حساب جديد</a></p>
+    <p class="row between">@feature('password_reset')<a href="{{ route('password.request') }}">نسيت كلمة المرور؟</a>@endfeature @feature('registration')<a href="{{ route('register') }}">إنشاء حساب جديد</a>@endfeature</p>
 </div>
 @endsection

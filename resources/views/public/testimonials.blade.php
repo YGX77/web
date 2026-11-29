@@ -13,9 +13,12 @@
 </div>
 {{ $testimonials->links() }}
 
+@feature('testimonials_submit')
 <section class="section box">
     <h2>شاركنا تجربتك</h2>
-    @auth
+    @if(! feature('testimonials_submit'))
+        <p class="muted">استقبال الآراء متوقف حالياً.</p>
+    @elseif(auth()->check())
         <form method="post" action="{{ route('testimonials.store') }}" class="form-grid">
             @csrf
             <div><label>الدورة</label><select name="course_id"><option value="">—</option>@foreach($myCourses as $c)<option value="{{ $c->id }}">{{ $c->title }}</option>@endforeach</select></div>
@@ -26,6 +29,7 @@
         </form>
     @else
         <p><a href="{{ route('login') }}">سجّل الدخول</a> لمشاركة تجربتك.</p>
-    @endauth
+    @endif
 </section>
+@endfeature
 @endsection

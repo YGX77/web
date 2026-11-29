@@ -50,7 +50,7 @@ class CourseResource extends Resource
             Field::number('sale_price', 'سعر العرض')->rules('nullable|numeric|min:0'),
             Field::text('currency', 'العملة')->rules('required|size:3')->default(config('lms.currency')),
             Field::number('access_days', 'مدة صلاحية الوصول (بالأيام)')->help('اتركه فارغاً للوصول مدى الحياة')->rules('nullable|integer|min:1'),
-            Field::checkbox('allow_installments', 'السماح بالتقسيط'),
+            Field::checkbox('allow_installments', 'السماح بالتقسيط')->help(feature('installments') ? '' : 'ميزة التقسيط متوقفة حالياً من صفحة الميزات'),
             Field::number('max_installments', 'أقصى عدد للدفعات')->rules('nullable|integer|min:1|max:24')->default(1),
 
             Field::heading('h3', 'المواعيد (للدورات المباشرة)'),

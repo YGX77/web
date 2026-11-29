@@ -190,6 +190,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:dashboard.view'
     });
 
     Route::middleware('can:settings.manage')->group(function () {
+        Route::get('/features', [Admin\FeatureController::class, 'edit'])->name('features');
+        Route::put('/features', [Admin\FeatureController::class, 'update'])->name('features.update');
         Route::get('/settings', [Admin\SettingController::class, 'edit'])->name('settings');
         Route::put('/settings', [Admin\SettingController::class, 'update'])->name('settings.update');
         Route::post('/settings/backup', [Admin\SettingController::class, 'backup'])->name('settings.backup');

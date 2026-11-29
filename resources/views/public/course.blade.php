@@ -37,7 +37,7 @@
 
         <div class="box curriculum">
             <h2>محتوى {{ $course->type === 'program' ? 'البرنامج' : 'الدورة' }}</h2>
-            <p class="muted">{{ $lessonCount }} درس @if($course->quizzes->count()) · {{ $course->quizzes->count() }} اختبار @endif</p>
+            <p class="muted">{{ $lessonCount }} درس @if($course->quizzes->count() && feature('quizzes')) · {{ $course->quizzes->count() }} اختبار @endif</p>
             @foreach($course->levels as $level)
                 @if($course->levels->count() > 1)<div class="level-title">{{ $level->title }}</div>@endif
                 @foreach($level->modules as $module)
@@ -46,7 +46,7 @@
                         @foreach($module->lessons as $lesson)
                             <li>
                                 <span>{{ $lesson->typeLabel() }} · {{ $lesson->title }}</span>
-                                @if($lesson->is_preview)<a href="{{ route('learn.lesson', [$course, $lesson]) }}">معاينة مجانية</a>
+                                @if($lesson->is_preview && feature('lesson_preview'))<a href="{{ route('learn.lesson', [$course, $lesson]) }}">معاينة مجانية</a>
                                 @elseif($lesson->duration_seconds)<span class="muted">{{ gmdate($lesson->duration_seconds >= 3600 ? 'H:i:s' : 'i:s', $lesson->duration_seconds) }}</span>@endif
                             </li>
                         @endforeach
@@ -59,7 +59,7 @@
             <div class="box"><h2>المدرب</h2><strong>{{ $course->instructor->name }}</strong><div class="muted">{{ $course->instructor->headline }}</div><p>{{ $course->instructor->bio }}</p></div>
         @endif
 
-        @if($testimonials->isNotEmpty())
+        @if($testimonials->isNotEmpty() && feature('testimonials'))
             <div class="box"><h2>آراء المتدربين</h2>@foreach($testimonials as $t)<blockquote>"{{ $t->body }}" — <b>{{ $t->name }}</b> {{ str_repeat('★', $t->rating) }}</blockquote>@endforeach</div>
         @endif
     </div>
@@ -73,7 +73,7 @@
                     @if($course->sale_price !== null && $course->sale_price < $course->price)<del>{{ money($course->price, $course->currency) }}</del>@endif
                 @endif
             </div>
-            @if($maxInstallments > 1)<div class="muted">يمكن التقسيط حتى {{ $maxInstallments }} دفعات</div>@endif
+            @if($maxInstallments > 1 && ! $hasAccess && feature('paid_enrollment'))<div class="muted">يمكن التقسيط حتى {{ $maxInstallments }} دفعات</div>@endif
 
             @if($hasAccess)
                 <a class="btn btn-block" href="{{ route('learn.course', $course) }}">الدخول إلى قاعة التعلم</a>
@@ -81,8 +81,12 @@
                 <form method="post" action="{{ route('learn.enroll', $course) }}">@csrf<button class="btn btn-block">ابدأ التعلم (ضمن اشتراكك)</button></form>
             @elseif($course->seatsLeft() === 0)
                 <div class="alert error">اكتمل العدد</div>
+            @elseif($course->isFree() && ! feature('free_enrollment'))
+                <div class="alert info">التسجيل مغلق حالياً</div>
             @elseif($course->isFree())
                 <form method="post" action="{{ route('learn.enroll', $course) }}">@csrf<button class="btn btn-block">سجّل مجاناً</button></form>
+            @elseif(! feature('paid_enrollment'))
+                <div class="alert info">التسجيل مغلق حالياً</div>
             @else
                 <a class="btn btn-block" href="{{ route('checkout.show', ['course', $course->id]) }}">سجّل الآن</a>
             @endif
@@ -95,7 +99,7 @@
                 @if($course->starts_on)<li>تاريخ البدء: {{ $course->starts_on->format('Y-m-d') }}</li>@endif
                 @if($course->schedule_note)<li>المواعيد: {{ $course->schedule_note }}</li>@endif
                 @if($course->seatsLeft() !== null)<li>المقاعد المتبقية: {{ $course->seatsLeft() }}</li>@endif
-                @if($course->certificate_enabled)<li>شهادة إتمام قابلة للتحقق</li>@endif
+                @if($course->certificate_enabled && feature('certificates'))<li>شهادة إتمام قابلة للتحقق</li>@endif
             </ul>
         </div>
         @foreach($packages as $package)

@@ -23,15 +23,17 @@ class DashboardController extends Controller
             $stats['مبيعات هذا الشهر'] = money(Payment::where('status', 'paid')->where('paid_at', '>=', now()->startOfMonth())->sum('amount'));
             $stats['إجمالي المبيعات'] = money(Payment::where('status', 'paid')->sum('amount'));
             $stats['تحويلات بانتظار المراجعة'] = Payment::where('status', 'pending_review')->count();
-            $stats['أقساط متأخرة'] = Payment::where('status', 'due')->where('due_date', '<', today())
-                ->whereHas('order', fn ($q) => $q->where('status', 'partially_paid'))->count();
+            if (feature('installments')) {
+                $stats['أقساط متأخرة'] = Payment::where('status', 'due')->where('due_date', '<', today())
+                    ->whereHas('order', fn ($q) => $q->where('status', 'partially_paid'))->count();
+            }
         }
         if ($user->can('students.manage') || $user->can('enrollments.manage')) {
             $stats['المتدربون'] = User::whereHas('role', fn ($q) => $q->where('name', 'student'))->count();
             $stats['تسجيلات نشطة'] = Enrollment::active()->count();
             $stats['تسجيلات هذا الشهر'] = Enrollment::where('created_at', '>=', now()->startOfMonth())->count();
         }
-        if ($user->can('support.manage')) {
+        if ($user->can('support.manage') && feature('support_tickets')) {
             $stats['تذاكر مفتوحة'] = Ticket::where('status', 'open')->count();
         }
 

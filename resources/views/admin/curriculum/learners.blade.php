@@ -3,7 +3,7 @@
 <p><a href="{{ route('admin.curriculum', $course) }}">← المنهج</a></p>
 <form class="filters"><input type="search" name="q" value="{{ request('q') }}" placeholder="بحث بالاسم أو البريد"><button class="btn btn-outline">بحث</button></form>
 <div class="table-wrap"><table>
-    <tr><th>المتدرب</th><th>الحالة</th><th>التقدم</th><th>آخر نشاط</th>@foreach($quizzes as $q)<th>{{ $q->title }}</th>@endforeach<th>اكتمل</th>@can('certificates.manage')<th></th>@endcan</tr>
+    <tr><th>المتدرب</th><th>الحالة</th><th>التقدم</th><th>آخر نشاط</th>@foreach($quizzes as $q)<th>{{ $q->title }}</th>@endforeach<th>اكتمل</th>@if(auth()->user()->can('certificates.manage') && feature('certificates'))<th></th>@endif</tr>
     @forelse($enrollments as $e)
         <tr>
             <td>{{ $e->user->name }}<div class="small muted">{{ $e->user->email }}</div></td>
@@ -15,9 +15,9 @@
                 <td>{!! $a ? ($a->passed ? '<span class="done">'.$a->best.'%</span>' : $a->best.'%') : '—' !!}</td>
             @endforeach
             <td>{{ $e->completed_at?->format('Y-m-d') ?? '—' }}</td>
-            @can('certificates.manage')
+            @if(auth()->user()->can('certificates.manage') && feature('certificates'))
                 <td><form method="post" action="{{ route('admin.certificates.issue') }}">@csrf<input type="hidden" name="user_id" value="{{ $e->user_id }}"><input type="hidden" name="course_id" value="{{ $course->id }}"><button class="link" data-confirm="إصدار شهادة يدوياً؟">إصدار شهادة</button></form></td>
-            @endcan
+            @endif
         </tr>
     @empty <tr><td colspan="10">لا يوجد متدربون.</td></tr> @endforelse
 </table></div>

@@ -15,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(\App\Support\Features::class);
     }
 
     public function boot(): void
@@ -43,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
             URL::forceRootUrl(config('app.url'));
             URL::forceScheme(parse_url(config('app.url'), PHP_URL_SCHEME) ?: 'https');
         }
+
+        \Illuminate\Support\Facades\Blade::if('feature', fn (string $key) => feature($key));
 
         Paginator::defaultView('partials.pagination');
     }

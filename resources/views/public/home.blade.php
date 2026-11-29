@@ -8,12 +8,14 @@
         <p class="lead">{{ setting('home_intro', 'دورات وبرامج تدريبية عالية الجودة تبني مهاراتك وتطلق إمكاناتك — بالسرعة التي تناسبك.') }}</p>
         <div class="hero-actions">
             <a href="{{ route('courses.index') }}" class="btn btn-lg">{{ __('تصفح الدورات') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
-            <a href="{{ route('founder') }}" class="btn btn-lg btn-ghost">@include('partials.icon', ['name' => 'play']) {{ __('تعرّف على الدكتور أحمد جاد') }}</a>
+            @feature('founder')<a href="{{ route('founder') }}" class="btn btn-lg btn-ghost">@include('partials.icon', ['name' => 'play']) {{ __('تعرّف على الدكتور أحمد جاد') }}</a>@endfeature
         </div>
+        @feature('home_search')
         <form action="{{ route('courses.index') }}" class="hero-search" role="search">
             <input type="search" name="q" placeholder="{{ __('ابحث عن دورة أو برنامج...') }}" aria-label="{{ __('بحث') }}">
             <button class="btn btn-ghost" aria-label="{{ __('بحث') }}">@include('partials.icon', ['name' => 'search'])</button>
         </form>
+        @endfeature
     </div>
     <div class="hero-art" aria-hidden="true">
         <svg viewBox="0 0 520 400" xmlns="http://www.w3.org/2000/svg">
@@ -45,15 +47,17 @@
 </section>
 
 {{-- Features strip --}}
+@feature('home_features')
 <section class="features">
     <div class="feature">@include('partials.icon', ['name' => 'zap'])<div><b>{{ __('وصول مرن') }}</b><span>{{ __('تعلّم في أي وقت يناسبك') }}</span></div></div>
     <div class="feature">@include('partials.icon', ['name' => 'badge-check'])<div><b>{{ __('شهادات معتمدة') }}</b><span>{{ __('قابلة للتحقق برمز فريد') }}</span></div></div>
     <div class="feature">@include('partials.icon', ['name' => 'devices'])<div><b>{{ __('من أي جهاز') }}</b><span>{{ __('الحاسوب أو الجوال أو اللوحي') }}</span></div></div>
     <div class="feature">@include('partials.icon', ['name' => 'headset'])<div><b>{{ __('دعم ومتابعة') }}</b><span>{{ __('فريقنا معك خطوة بخطوة') }}</span></div></div>
 </section>
+@endfeature
 
 {{-- Categories --}}
-@if($categories->isNotEmpty())
+@if(feature('home_categories'))
 <section class="section">
     <div class="section-head">
         <div><div class="eyebrow">{{ __('استكشف المجالات') }}</div><h2>{{ __('اختر الدورة المناسبة لأهدافك') }}</h2></div>
@@ -61,13 +65,13 @@
     </div>
     @php($catIcons = ['brain', 'chart', 'users', 'megaphone', 'calculator', 'heart', 'globe', 'flask', 'palette', 'code'])
     <div class="categories">
-        @foreach($categories as $i => $category)
+        @foreach(feature('categories') ? $categories : [] as $i => $category)
             <a class="category" href="{{ route('courses.index', ['category' => $category->slug]) }}">
                 @include('partials.icon', ['name' => $catIcons[$i % count($catIcons)]])
                 <span>{{ $category->name }}</span>
             </a>
         @endforeach
-        @foreach(\App\Models\Course::TYPES as $type => $label)
+        @foreach(\Illuminate\Support\Arr::only(\App\Models\Course::TYPES, app(\App\Support\Features::class)->courseTypes()) as $type => $label)
             <a class="category" href="{{ route('courses.index', ['type' => $type]) }}">
                 @include('partials.icon', ['name' => ['recorded' => 'video', 'live' => 'live', 'program' => 'layers'][$type]])
                 <span>{{ $label }}</span>
@@ -78,7 +82,7 @@
 @endif
 
 {{-- Popular courses --}}
-@if($popular->isNotEmpty())
+@if($popular->isNotEmpty() && feature('home_popular'))
 <section class="section">
     <div class="section-head">
         <div><div class="eyebrow">{{ __('الأكثر طلباً') }}</div><h2>{{ __('الدورات الأكثر شعبية') }}</h2></div>
@@ -89,7 +93,7 @@
 @endif
 
 {{-- Programs --}}
-@if($programs->isNotEmpty())
+@if($programs->isNotEmpty() && feature('home_programs'))
 <section class="section">
     <div class="section-head">
         <div><div class="eyebrow">{{ __('مسارات متكاملة') }}</div><h2>{{ __('البرامج التدريبية المتكاملة') }}</h2></div>
@@ -100,7 +104,7 @@
 @endif
 
 {{-- Events --}}
-@if($events->isNotEmpty())
+@if($events->isNotEmpty() && feature('home_events'))
 <section class="section">
     <div class="section-head">
         <div><div class="eyebrow">{{ __('لقاءات مباشرة') }}</div><h2>{{ __('الفعاليات القادمة') }}</h2></div>
@@ -118,7 +122,7 @@
 @endif
 
 {{-- Testimonials --}}
-@if($testimonials->isNotEmpty())
+@if($testimonials->isNotEmpty() && feature('home_testimonials'))
 <section class="section">
     <div class="section-head">
         <div><div class="eyebrow">{{ __('قصص نجاح') }}</div><h2>{{ __('ماذا يقول متدربونا') }}</h2></div>
@@ -137,7 +141,7 @@
 @endif
 
 {{-- Blog --}}
-@if($posts->isNotEmpty())
+@if($posts->isNotEmpty() && feature('home_blog'))
 <section class="section">
     <div class="section-head">
         <div><div class="eyebrow">{{ __('المدونة') }}</div><h2>{{ __('أحدث المقالات') }}</h2></div>
@@ -148,16 +152,17 @@
 @endif
 
 {{-- CTA --}}
+@feature('home_cta')
 <section class="section cta-band">
     <h2>{{ __('مستعد لبدء رحلة التعلم؟') }}</h2>
     <p>{{ __('انضم إلى متدربي المعهد وخذ الخطوة الأولى نحو أهدافك.') }}</p>
     <div class="row" style="justify-content:center">
         @auth
             <a href="{{ route('courses.index') }}" class="btn btn-lg">{{ __('تصفح الدورات') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
-        @else
+        @elseif(feature('registration'))
             <a href="{{ route('register') }}" class="btn btn-lg">{{ __('أنشئ حسابك مجاناً') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
         @endauth
-        <a href="{{ route('certificates.verify') }}" class="btn btn-lg btn-ghost">{{ __('التحقق من شهادة') }}</a>
+        @feature('certificate_verify')<a href="{{ route('certificates.verify') }}" class="btn btn-lg btn-ghost">{{ __('التحقق من شهادة') }}</a>@endfeature
     </div>
     @if($learnersCount > 0)
         <div class="learners">
@@ -168,4 +173,5 @@
         </div>
     @endif
 </section>
+@endfeature
 @endsection

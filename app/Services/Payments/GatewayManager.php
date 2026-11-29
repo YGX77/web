@@ -17,7 +17,7 @@ class GatewayManager
     {
         $result = [];
         foreach (config('lms.gateways', []) as $name) {
-            if (isset($this->drivers[$name])) {
+            if (isset($this->drivers[$name]) && feature('gateway_'.$name)) {
                 $result[$name] = app($this->drivers[$name]);
             }
         }

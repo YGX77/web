@@ -7,7 +7,7 @@
     @if($post->thumbnail)<img src="{{ asset('storage/'.$post->thumbnail) }}" alt="">@endif
     @if($locked)
         <p>{{ $post->excerpt }}</p>
-        <div class="alert info">هذا المحتوى متاح للأعضاء المسجلين. <a href="{{ route('login') }}">سجّل الدخول</a> أو <a href="{{ route('register') }}">أنشئ حساباً مجانياً</a>.</div>
+        <div class="alert info">هذا المحتوى متاح للأعضاء المسجلين. <a href="{{ route('login') }}">سجّل الدخول</a>@feature('registration') أو <a href="{{ route('register') }}">أنشئ حساباً مجانياً</a>@endfeature.</div>
     @else
         <div>{!! $post->body !!}</div>
         @if($post->file_path)<a class="btn" href="{{ route('library.download', $post) }}">تحميل الملف</a>@endif

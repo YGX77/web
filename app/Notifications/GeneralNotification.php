@@ -24,7 +24,7 @@ class GeneralNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return collect($this->channels)->map(fn ($c) => match ($c) {
+        return collect($this->channels)->filter(fn ($c) => feature('notify_'.$c))->map(fn ($c) => match ($c) {
             'whatsapp' => WhatsAppChannel::class,
             default => $c,
         })->filter(function ($c) use ($notifiable) {

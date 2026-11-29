@@ -23,7 +23,7 @@
                 @if(setting('social_'.$k))<a href="{{ setting('social_'.$k) }}" target="_blank" rel="noopener">{{ $label }}</a>@endif
             @endforeach
         </div>
-        @auth<p>للمتدربين: يمكنك فتح <a href="{{ route('student.support.create') }}">تذكرة دعم فني أو إداري</a>.</p>@endauth
+        @auth @feature('support_tickets')<p>للمتدربين: يمكنك فتح <a href="{{ route('student.support.create') }}">تذكرة دعم فني أو إداري</a>.</p>@endfeature @endauth
     </div>
 </div>
 @endsection

@@ -14,7 +14,7 @@
             <div class="alert success">أنت مسجل في هذه الفعالية.</div>
             @if($event->meeting_url && ! $event->starts_at->copy()->addHours(4)->isPast())<a class="btn btn-block" href="{{ $event->meeting_url }}" target="_blank" rel="noopener">رابط الحضور</a>@endif
             @if($event->recording_url)<a class="btn btn-outline btn-block" href="{{ $event->recording_url }}" target="_blank" rel="noopener">مشاهدة التسجيل</a>@endif
-        @elseif(! $event->registration_open || ($event->ends_at ?? $event->starts_at)->isPast())
+        @elseif(! feature('events_registration') || ! $event->registration_open || ($event->ends_at ?? $event->starts_at)->isPast())
             <div class="muted">التسجيل مغلق.</div>
         @elseif($event->isFull())
             <div class="alert error">اكتمل العدد.</div>

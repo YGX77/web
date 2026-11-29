@@ -4,8 +4,8 @@
 <div class="stats">
     <div class="stat"><b>{{ $enrollments->filter->isActive()->count() }}</b>دورات نشطة</div>
     <div class="stat"><b>{{ $enrollments->whereNotNull('completed_at')->count() }}</b>دورات مكتملة</div>
-    <div class="stat"><b>{{ $certificatesCount }}</b>شهادات</div>
-    <div class="stat"><b>{{ auth()->user()->unreadNotifications()->count() }}</b>إشعارات جديدة</div>
+    @feature('certificates')<div class="stat"><b>{{ $certificatesCount }}</b>شهادات</div>@endfeature
+    @feature('notify_database')<div class="stat"><b>{{ auth()->user()->unreadNotifications()->count() }}</b>إشعارات جديدة</div>@endfeature
 </div>
 
 @foreach($dueInstallments as $payment)
@@ -32,6 +32,7 @@
             <p>لم تسجل في أي دورة بعد. <a href="{{ route('courses.index') }}">تصفح الدورات</a></p>
         @endforelse
     </div>
+    @feature('live_sessions')
     <div class="box">
         <h2>المواعيد القادمة</h2>
         @forelse($upcoming as $s)
@@ -39,12 +40,15 @@
         @empty <p class="muted">لا توجد مواعيد قادمة.</p> @endforelse
         <a href="{{ route('student.schedule') }}">كل المواعيد</a>
     </div>
+    @endfeature
 </div>
 
+@feature('notify_database')
 <div class="box">
     <div class="row between"><h2>آخر الإشعارات</h2><a href="{{ route('student.notifications') }}">الكل</a></div>
     @forelse($notifications as $n)
         <div><b>{{ $n->data['title'] ?? '' }}</b> — {{ $n->data['body'] ?? '' }} @if(!empty($n->data['url']))<a href="{{ $n->data['url'] }}">عرض</a>@endif <span class="small muted">{{ $n->created_at->diffForHumans() }}</span></div>
     @empty <p class="muted">لا توجد إشعارات جديدة.</p> @endforelse
 </div>
+@endfeature
 @endsection

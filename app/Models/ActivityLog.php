@@ -20,6 +20,9 @@ class ActivityLog extends Model
 
     public static function record(string $action, ?Model $subject = null, array $properties = []): void
     {
+        if (! feature('activity_log')) {
+            return;
+        }
         static::create([
             'user_id' => auth()->id(),
             'action' => $action,

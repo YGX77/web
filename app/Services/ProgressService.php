@@ -41,7 +41,7 @@ class ProgressService
     public function percent(User $user, Course $course): int
     {
         $lessonIds = $course->lessons()->pluck('id');
-        $quizIds = $course->quizzes()->where('is_required', true)->pluck('id');
+        $quizIds = feature('quizzes') ? $course->quizzes()->where('is_required', true)->pluck('id') : collect();
         $total = $lessonIds->count() + $quizIds->count();
         if ($total === 0) {
             return 0;

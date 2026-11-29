@@ -13,6 +13,14 @@ if (! function_exists('setting')) {
     }
 }
 
+if (! function_exists('feature')) {
+    /** Whether a platform feature is switched on (Admin → الميزات). */
+    function feature(string $key): bool
+    {
+        return app(\App\Support\Features::class)->enabled($key);
+    }
+}
+
 if (! function_exists('money')) {
     function money($amount, ?string $currency = null): string
     {

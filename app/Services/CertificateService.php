@@ -15,7 +15,7 @@ class CertificateService
     public function missingRequirements(User $user, Course $course): array
     {
         $missing = [];
-        if (! $course->certificate_enabled) {
+        if (! $course->certificate_enabled || ! feature('certificates')) {
             return ['لا تمنح هذه الدورة شهادة.'];
         }
         $lessonIds = $course->lessons()->pluck('id');
@@ -26,7 +26,7 @@ class CertificateService
                 $missing[] = "إكمال {$course->completion_threshold}% من الدروس (المنجز حالياً {$percent}%).";
             }
         }
-        if ($course->require_quizzes_passed) {
+        if ($course->require_quizzes_passed && feature('quizzes')) {
             foreach ($course->quizzes()->where('is_required', true)->get() as $quiz) {
                 if (! $quiz->passedBy($user)) {
                     $missing[] = "اجتياز الاختبار: {$quiz->title}";
@@ -40,7 +40,7 @@ class CertificateService
     public function issueIfEligible(User $user, Course $course): ?Certificate
     {
         $existing = Certificate::where('user_id', $user->id)->where('course_id', $course->id)->first();
-        if ($existing) {
+        if ($existing || ! feature('certificates_auto')) {
             return $existing;
         }
         if ($this->missingRequirements($user, $course)) {

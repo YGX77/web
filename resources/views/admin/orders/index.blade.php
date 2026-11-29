@@ -7,7 +7,7 @@
         <select name="method"><option value="">كل الطرق</option>@foreach(\App\Models\Payment::METHODS as $k => $v)<option value="{{ $k }}" @selected(request('method') === $k)>{{ $v }}</option>@endforeach</select>
         <button class="btn btn-outline">تصفية</button>
     </form>
-    <a class="btn" href="{{ route('admin.orders.create') }}">+ تسجيل يدوي</a>
+    @feature('manual_orders')<a class="btn" href="{{ route('admin.orders.create') }}">+ تسجيل يدوي</a>@endfeature
 </div>
 <div class="table-wrap"><table>
     <tr><th>الطلب</th><th>المتدرب</th><th>البرنامج</th><th>الإجمالي</th><th>المدفوع</th><th>الطريقة</th><th>الأقساط</th><th>الحالة</th><th>التاريخ</th></tr>

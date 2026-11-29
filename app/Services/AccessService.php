@@ -24,7 +24,7 @@ class AccessService
 
     public function coveringSubscription(?User $user, Course $course): ?Subscription
     {
-        if (! $user) {
+        if (! $user || ! feature('subscriptions')) {
             return null;
         }
 
@@ -63,7 +63,7 @@ class AccessService
 
     public function canViewLesson(?User $user, Lesson $lesson): bool
     {
-        if ($lesson->is_preview) {
+        if ($lesson->is_preview && feature('lesson_preview')) {
             return true;
         }
         $course = $lesson->course;
@@ -77,7 +77,7 @@ class AccessService
     /** Returns the date a drip-scheduled lesson unlocks, or null when available now. */
     public function dripAvailableAt(?User $user, Lesson $lesson): ?\Illuminate\Support\Carbon
     {
-        if (! $lesson->drip_days || ! $user || $lesson->course->isManagedBy($user)) {
+        if (! feature('drip') || ! $lesson->drip_days || ! $user || $lesson->course->isManagedBy($user)) {
             return null;
         }
         $enrollment = $this->activeEnrollment($user, $lesson->course);

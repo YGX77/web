@@ -68,7 +68,8 @@ class PublicController extends Controller
 
     public function course(Request $request, Course $course, AccessService $access, CheckoutService $checkout)
     {
-        abort_unless($course->status === 'published' || $course->isManagedBy($request->user()), 404);
+        $offered = in_array($course->type, app(\App\Support\Features::class)->courseTypes(), true);
+        abort_unless(($course->status === 'published' && $offered) || $course->isManagedBy($request->user()), 404);
         $course->load(['levels.modules.lessons', 'instructor', 'category', 'quizzes']);
         $user = $request->user();
 
@@ -77,21 +78,28 @@ class PublicController extends Controller
             'hasAccess' => $access->canAccessCourse($user, $course),
             'subscription' => $access->coveringSubscription($user, $course),
             'testimonials' => $course->testimonials()->where('is_approved', true)->latest()->take(6)->get(),
-            'packages' => $course->packages()->published()->get(),
+            'packages' => feature('packages') ? $course->packages()->published()->where('type', 'bundle')->get() : collect(),
             'maxInstallments' => $checkout->maxInstallments($course),
             'lessonCount' => $course->lessons()->count(),
             'related' => Course::published()->withCardStats()->where('id', '!=', $course->id)->where('category_id', $course->category_id)->take(3)->get(),
         ]);
     }
 
+    private function packageTypes(): array
+    {
+        return array_keys(array_filter(['bundle' => feature('packages'), 'subscription' => feature('subscriptions')]));
+    }
+
     public function packages()
     {
-        return view('public.packages', ['packages' => Package::published()->with('courses')->get()]);
+        abort_unless($this->packageTypes(), 404);
+
+        return view('public.packages', ['packages' => Package::published()->whereIn('type', $this->packageTypes())->with('courses')->get()]);
     }
 
     public function package(Package $package, CheckoutService $checkout)
     {
-        abort_unless($package->status === 'published', 404);
+        abort_unless($package->status === 'published' && in_array($package->type, $this->packageTypes(), true), 404);
         $package->load('courses');
 
         return view('public.package', ['package' => $package, 'maxInstallments' => $checkout->maxInstallments($package)]);
@@ -155,7 +163,7 @@ class PublicController extends Controller
 
     public function post(Request $request, Post $post)
     {
-        abort_unless($post->status === 'published', 404);
+        abort_unless($post->status === 'published' && feature($post->type === 'resource' ? 'library' : 'blog'), 404);
         $post->increment('views');
         $locked = $post->members_only && ! $request->user();
 
@@ -250,22 +258,27 @@ class PublicController extends Controller
 
     public function sitemap()
     {
-        $urls = collect([route('home'), route('about'), route('founder'), route('courses.index'), route('packages.index'),
-            route('events.index'), route('blog.index'), route('library.index'), route('testimonials.index'),
-            route('faq'), route('contact'), route('certificates.verify')])->map(fn ($u) => ['loc' => $u, 'lastmod' => null]);
+        $pages = ['home' => null, 'about' => 'about', 'founder' => 'founder', 'courses.index' => null,
+            'packages.index' => $this->packageTypes() ? null : 'packages', 'events.index' => 'events', 'blog.index' => 'blog',
+            'library.index' => 'library', 'testimonials.index' => 'testimonials', 'faq' => 'faq', 'contact' => 'contact',
+            'certificates.verify' => 'certificate_verify'];
+        $urls = collect($pages)->filter(fn ($f) => $f === null || ($f !== 'packages' && feature($f)))
+            ->keys()->map(fn ($r) => ['loc' => route($r), 'lastmod' => null]);
 
-        $urls = $urls
-            ->merge(Course::published()->get()->map(fn ($c) => ['loc' => route('courses.show', $c), 'lastmod' => $c->updated_at]))
-            ->merge(Package::published()->get()->map(fn ($p) => ['loc' => route('packages.show', $p), 'lastmod' => $p->updated_at]))
-            ->merge(Event::where('status', 'published')->get()->map(fn ($e) => ['loc' => route('events.show', $e), 'lastmod' => $e->updated_at]))
-            ->merge(Post::published()->get()->map(fn ($p) => ['loc' => route('blog.show', $p), 'lastmod' => $p->updated_at]));
+        $urls = $urls->merge(Course::published()->get()->map(fn ($c) => ['loc' => route('courses.show', $c), 'lastmod' => $c->updated_at]))
+            ->merge(Package::published()->whereIn('type', $this->packageTypes())->get()->map(fn ($p) => ['loc' => route('packages.show', $p), 'lastmod' => $p->updated_at]));
+        if (feature('events')) {
+            $urls = $urls->merge(Event::where('status', 'published')->get()->map(fn ($e) => ['loc' => route('events.show', $e), 'lastmod' => $e->updated_at]));
+        }
+        $postTypes = array_keys(array_filter(['article' => feature('blog'), 'resource' => feature('library')]));
+        $urls = $urls->merge(Post::published()->whereIn('type', $postTypes)->get()->map(fn ($p) => ['loc' => route('blog.show', $p), 'lastmod' => $p->updated_at]));
 
         return response()->view('public.sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
     }
 
     public function robots()
     {
-        $body = "User-agent: *\nDisallow: /admin\nDisallow: /my\nDisallow: /learn\nDisallow: /checkout\n\nSitemap: ".route('sitemap')."\n";
+        $body = "User-agent: *\nDisallow: /admin\nDisallow: /my\nDisallow: /learn\nDisallow: /checkout\n".(feature('sitemap') ? "\nSitemap: ".route('sitemap')."\n" : '');
 
         return response($body)->header('Content-Type', 'text/plain');
     }

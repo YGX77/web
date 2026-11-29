@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\TrackReferral::class,
             \App\Http\Middleware\EnsureAccountActive::class,
+            \App\Http\Middleware\EnsureFeatureEnabled::class,
         ]);
         $middleware->encryptCookies(except: ['ref']);
         $middleware->validateCsrfTokens(except: ['payments/webhook/*']);
