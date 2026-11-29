@@ -21,9 +21,11 @@ class PublicController extends Controller
     public function home()
     {
         return view('public.home', [
-            'featured' => Course::published()->where('is_featured', true)->latest('published_at')->take(6)->get(),
-            'latest' => Course::published()->latest('published_at')->take(6)->get(),
-            'programs' => Course::published()->where('type', 'program')->take(3)->get(),
+            'popular' => Course::published()->withCardStats()->orderByDesc('is_featured')->orderByDesc('enrollments_count')->latest('published_at')->take(8)->get(),
+            'programs' => Course::published()->withCardStats()->where('type', 'program')->latest('published_at')->take(4)->get(),
+            'categories' => Category::orderBy('position')->withCount(['courses' => fn ($q) => $q->published()])->take(8)->get(),
+            'learnersCount' => \App\Models\Enrollment::distinct('user_id')->count('user_id'),
+            'coursesCount' => Course::published()->count(),
             'events' => Event::where('status', 'published')->where('starts_at', '>=', now())->orderBy('starts_at')->take(3)->get(),
             'testimonials' => Testimonial::where('is_approved', true)->where('is_featured', true)->latest()->take(6)->get(),
             'posts' => Post::published()->where('type', 'article')->latest('published_at')->take(3)->get(),
@@ -38,13 +40,13 @@ class PublicController extends Controller
     public function founder()
     {
         return view('public.founder', [
-            'courses' => Course::published()->latest()->take(6)->get(),
+            'courses' => Course::published()->withCardStats()->latest()->take(6)->get(),
         ]);
     }
 
     public function courses(Request $request)
     {
-        $courses = Course::published()->with(['category', 'instructor'])
+        $courses = Course::published()->withCardStats()->with(['category', 'instructor'])
             ->when($request->q, fn ($q, $term) => $q->where(fn ($w) => $w->where('title', 'like', "%$term%")->orWhere('summary', 'like', "%$term%")))
             ->when($request->type, fn ($q, $type) => $q->where('type', $type))
             ->when($request->category, fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
@@ -53,7 +55,7 @@ class PublicController extends Controller
             ->when($request->sort, fn ($q, $sort) => match ($sort) {
                 'price_asc' => $q->orderBy('price'),
                 'price_desc' => $q->orderByDesc('price'),
-                'popular' => $q->withCount('enrollments')->orderByDesc('enrollments_count'),
+                'popular' => $q->orderByDesc('enrollments_count'),
                 default => $q->latest('published_at'),
             }, fn ($q) => $q->orderByDesc('is_featured')->latest('published_at'))
             ->paginate(12)->withQueryString();
@@ -78,7 +80,7 @@ class PublicController extends Controller
             'packages' => $course->packages()->published()->get(),
             'maxInstallments' => $checkout->maxInstallments($course),
             'lessonCount' => $course->lessons()->count(),
-            'related' => Course::published()->where('id', '!=', $course->id)->where('category_id', $course->category_id)->take(3)->get(),
+            'related' => Course::published()->withCardStats()->where('id', '!=', $course->id)->where('category_id', $course->category_id)->take(3)->get(),
         ]);
     }
 
@@ -233,6 +235,17 @@ class PublicController extends Controller
         ContactMessage::create($data);
 
         return back()->with('success', 'تم استلام رسالتك، سنتواصل معك قريباً.');
+    }
+
+    public function subscribe(Request $request)
+    {
+        $data = $request->validate(['email' => 'required|email|max:255', 'website' => 'prohibited']);
+        \App\Models\Subscriber::updateOrCreate(
+            ['email' => strtolower($data['email'])],
+            ['is_active' => true, 'user_id' => $request->user()?->id]
+        );
+
+        return back()->with('success', 'تم اشتراكك في النشرة البريدية. شكراً لك!');
     }
 
     public function sitemap()

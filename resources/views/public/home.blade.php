@@ -1,69 +1,171 @@
 @extends('layouts.app')
 @section('content')
+{{-- Hero --}}
 <section class="hero">
-    <h1>{{ setting('site_name', config('app.name')) }}</h1>
-    <p>{{ setting('home_intro') }}</p>
-    <form action="{{ route('courses.index') }}" class="row" style="max-width:560px">
-        <input type="search" name="q" placeholder="ابحث عن دورة أو برنامج..." style="flex:1">
-        <button class="btn">بحث</button>
-    </form>
-    <p class="row" style="margin-top:16px">
-        <a class="btn btn-outline" style="color:#fff;border-color:#fff" href="{{ route('courses.index', ['type' => 'recorded']) }}">الدورات المسجلة</a>
-        <a class="btn btn-outline" style="color:#fff;border-color:#fff" href="{{ route('courses.index', ['type' => 'live']) }}">الدورات المباشرة</a>
-        <a class="btn btn-outline" style="color:#fff;border-color:#fff" href="{{ route('courses.index', ['type' => 'program']) }}">البرامج المتكاملة</a>
-    </p>
+    <div>
+        <span class="hero-pill">@include('partials.icon', ['name' => 'star']) {{ __('تعلّم. تطوّر. أنجِز.') }}</span>
+        <h1>{{ __('رحلتك نحو النجاح') }} <span class="accent">{{ __('تبدأ من هنا.') }}</span></h1>
+        <p class="lead">{{ setting('home_intro', 'دورات وبرامج تدريبية عالية الجودة تبني مهاراتك وتطلق إمكاناتك — بالسرعة التي تناسبك.') }}</p>
+        <div class="hero-actions">
+            <a href="{{ route('courses.index') }}" class="btn btn-lg">{{ __('تصفح الدورات') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
+            <a href="{{ route('founder') }}" class="btn btn-lg btn-ghost">@include('partials.icon', ['name' => 'play']) {{ __('تعرّف على الدكتور أحمد جاد') }}</a>
+        </div>
+        <form action="{{ route('courses.index') }}" class="hero-search" role="search">
+            <input type="search" name="q" placeholder="{{ __('ابحث عن دورة أو برنامج...') }}" aria-label="{{ __('بحث') }}">
+            <button class="btn btn-ghost" aria-label="{{ __('بحث') }}">@include('partials.icon', ['name' => 'search'])</button>
+        </form>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 520 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="g-book" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2340"/><stop offset="1" stop-color="#16121f"/></linearGradient>
+                <linearGradient id="g-page" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1ff"/><stop offset="1" stop-color="#b9b0d6"/></linearGradient>
+                <linearGradient id="g-cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3157"/><stop offset="1" stop-color="#1b1629"/></linearGradient>
+                <linearGradient id="g-tassel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+            </defs>
+            <path d="M40 330c40-200 180-300 330-260" fill="none" stroke="#2c2545" stroke-width="2"/>
+            <path d="M120 70l6 14 14 6-14 6-6 14-6-14-14-6 14-6Z" fill="#a78bfa" opacity=".7"/>
+            <path d="M80 130l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#a78bfa" opacity=".5"/>
+            <ellipse cx="290" cy="352" rx="210" ry="22" fill="#000" opacity=".35"/>
+            {{-- books --}}
+            <rect x="110" y="268" width="330" height="70" rx="10" fill="url(#g-book)"/>
+            <rect x="120" y="280" width="140" height="46" rx="6" fill="url(#g-page)"/>
+            <path d="M126 292h128M126 303h128M126 314h128" stroke="#8a80ad" stroke-width="1.4"/>
+            <rect x="150" y="212" width="290" height="62" rx="10" fill="url(#g-book)"/>
+            <rect x="160" y="224" width="120" height="40" rx="6" fill="url(#g-page)"/>
+            <path d="M166 236h108M166 246h108M166 256h108" stroke="#8a80ad" stroke-width="1.4"/>
+            {{-- cap --}}
+            <path d="M240 168c0 36 25 52 70 52s70-16 70-52v-26H240Z" fill="#221c33"/>
+            <path d="M150 120 310 62l160 58-160 58Z" fill="url(#g-cap)" stroke="#4a3f6e" stroke-width="1.5"/>
+            <circle cx="310" cy="120" r="8" fill="#a78bfa"/>
+            <path d="M310 120c40 8 78 18 98 34v62" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/>
+            <path d="M398 214h20l6 58c-10 6-22 6-32 0Z" fill="url(#g-tassel)"/>
+        </svg>
+    </div>
 </section>
 
-@if($featured->isNotEmpty())
+{{-- Features strip --}}
+<section class="features">
+    <div class="feature">@include('partials.icon', ['name' => 'zap'])<div><b>{{ __('وصول مرن') }}</b><span>{{ __('تعلّم في أي وقت يناسبك') }}</span></div></div>
+    <div class="feature">@include('partials.icon', ['name' => 'badge-check'])<div><b>{{ __('شهادات معتمدة') }}</b><span>{{ __('قابلة للتحقق برمز فريد') }}</span></div></div>
+    <div class="feature">@include('partials.icon', ['name' => 'devices'])<div><b>{{ __('من أي جهاز') }}</b><span>{{ __('الحاسوب أو الجوال أو اللوحي') }}</span></div></div>
+    <div class="feature">@include('partials.icon', ['name' => 'headset'])<div><b>{{ __('دعم ومتابعة') }}</b><span>{{ __('فريقنا معك خطوة بخطوة') }}</span></div></div>
+</section>
+
+{{-- Categories --}}
+@if($categories->isNotEmpty())
 <section class="section">
-    <div class="row between"><h2>أبرز الدورات والبرامج</h2><a href="{{ route('courses.index') }}">عرض الكل</a></div>
-    <div class="grid">@foreach($featured as $course) @include('partials.course-card') @endforeach</div>
+    <div class="section-head">
+        <div><div class="eyebrow">{{ __('استكشف المجالات') }}</div><h2>{{ __('اختر الدورة المناسبة لأهدافك') }}</h2></div>
+        <a href="{{ route('courses.index') }}" class="link-arrow">{{ __('كل الدورات') }}</a>
+    </div>
+    @php($catIcons = ['brain', 'chart', 'users', 'megaphone', 'calculator', 'heart', 'globe', 'flask', 'palette', 'code'])
+    <div class="categories">
+        @foreach($categories as $i => $category)
+            <a class="category" href="{{ route('courses.index', ['category' => $category->slug]) }}">
+                @include('partials.icon', ['name' => $catIcons[$i % count($catIcons)]])
+                <span>{{ $category->name }}</span>
+            </a>
+        @endforeach
+        @foreach(\App\Models\Course::TYPES as $type => $label)
+            <a class="category" href="{{ route('courses.index', ['type' => $type]) }}">
+                @include('partials.icon', ['name' => ['recorded' => 'video', 'live' => 'live', 'program' => 'layers'][$type]])
+                <span>{{ $label }}</span>
+            </a>
+        @endforeach
+    </div>
 </section>
 @endif
 
+{{-- Popular courses --}}
+@if($popular->isNotEmpty())
+<section class="section">
+    <div class="section-head">
+        <div><div class="eyebrow">{{ __('الأكثر طلباً') }}</div><h2>{{ __('الدورات الأكثر شعبية') }}</h2></div>
+        <a href="{{ route('courses.index', ['sort' => 'popular']) }}" class="link-arrow">{{ __('عرض كل الدورات') }}</a>
+    </div>
+    <div class="course-grid">@foreach($popular as $course) @include('partials.course-card') @endforeach</div>
+</section>
+@endif
+
+{{-- Programs --}}
 @if($programs->isNotEmpty())
 <section class="section">
-    <h2>البرامج التدريبية المتكاملة</h2>
-    <div class="grid">@foreach($programs as $course) @include('partials.course-card') @endforeach</div>
+    <div class="section-head">
+        <div><div class="eyebrow">{{ __('مسارات متكاملة') }}</div><h2>{{ __('البرامج التدريبية المتكاملة') }}</h2></div>
+        <a href="{{ route('courses.index', ['type' => 'program']) }}" class="link-arrow">{{ __('كل البرامج') }}</a>
+    </div>
+    <div class="course-grid">@foreach($programs as $course) @include('partials.course-card') @endforeach</div>
 </section>
 @endif
 
-<section class="section">
-    <div class="row between"><h2>أحدث الدورات</h2><a href="{{ route('courses.index') }}">عرض الكل</a></div>
-    <div class="grid">@foreach($latest as $course) @include('partials.course-card') @endforeach</div>
-</section>
-
+{{-- Events --}}
 @if($events->isNotEmpty())
 <section class="section">
-    <div class="row between"><h2>الفعاليات القادمة</h2><a href="{{ route('events.index') }}">كل الفعاليات</a></div>
+    <div class="section-head">
+        <div><div class="eyebrow">{{ __('لقاءات مباشرة') }}</div><h2>{{ __('الفعاليات القادمة') }}</h2></div>
+        <a href="{{ route('events.index') }}" class="link-arrow">{{ __('كل الفعاليات') }}</a>
+    </div>
     <div class="grid">
         @foreach($events as $event)
-            <div class="box"><span class="tag">{{ $event->typeLabel() }}</span><h3><a href="{{ route('events.show', $event) }}">{{ $event->title }}</a></h3><div class="muted">{{ $event->starts_at->format('Y-m-d H:i') }} — {{ $event->location }}</div></div>
+            <a class="event-card" href="{{ route('events.show', $event) }}">
+                <div class="event-date"><b>{{ $event->starts_at->format('d') }}</b>{{ $event->starts_at->translatedFormat('M') }}</div>
+                <div><span class="tag">{{ $event->typeLabel() }}</span><h3>{{ $event->title }}</h3><div class="muted small">{{ $event->starts_at->format('H:i') }} · {{ $event->location }}</div></div>
+            </a>
         @endforeach
     </div>
 </section>
 @endif
 
+{{-- Testimonials --}}
 @if($testimonials->isNotEmpty())
 <section class="section">
-    <div class="row between"><h2>آراء المتدربين</h2><a href="{{ route('testimonials.index') }}">المزيد</a></div>
+    <div class="section-head">
+        <div><div class="eyebrow">{{ __('قصص نجاح') }}</div><h2>{{ __('ماذا يقول متدربونا') }}</h2></div>
+        <a href="{{ route('testimonials.index') }}" class="link-arrow">{{ __('المزيد من الآراء') }}</a>
+    </div>
     <div class="grid">
         @foreach($testimonials as $t)
-            <blockquote class="box">"{{ $t->body }}"<footer class="muted">— {{ $t->name }} {{ $t->title ? '، '.$t->title : '' }} {{ str_repeat('★', $t->rating) }}</footer></blockquote>
+            <blockquote class="quote">
+                <div class="stars">{{ str_repeat('★', $t->rating) }}</div>
+                <p>"{{ $t->body }}"</p>
+                <footer>— {{ $t->name }}{{ $t->title ? '، '.$t->title : '' }}</footer>
+            </blockquote>
         @endforeach
     </div>
 </section>
 @endif
 
+{{-- Blog --}}
 @if($posts->isNotEmpty())
 <section class="section">
-    <div class="row between"><h2>من المدونة</h2><a href="{{ route('blog.index') }}">كل المقالات</a></div>
-    <div class="grid">@foreach($posts as $post)<div class="box"><h3><a href="{{ route('blog.show', $post) }}">{{ $post->title }}</a></h3><p class="muted">{{ $post->excerpt }}</p></div>@endforeach</div>
+    <div class="section-head">
+        <div><div class="eyebrow">{{ __('المدونة') }}</div><h2>{{ __('أحدث المقالات') }}</h2></div>
+        <a href="{{ route('blog.index') }}" class="link-arrow">{{ __('كل المقالات') }}</a>
+    </div>
+    <div class="grid">@foreach($posts as $post)<a class="box" href="{{ route('blog.show', $post) }}"><h3>{{ $post->title }}</h3><p class="muted small" style="margin:0">{{ $post->excerpt }}</p></a>@endforeach</div>
 </section>
 @endif
 
-<section class="section box row between">
-    <div><h2>هل لديك شهادة صادرة عن المعهد؟</h2><p class="muted">تحقق من صحتها باستخدام رمز التحقق المطبوع عليها.</p></div>
-    <a class="btn" href="{{ route('certificates.verify') }}">التحقق من شهادة</a>
+{{-- CTA --}}
+<section class="section cta-band">
+    <h2>{{ __('مستعد لبدء رحلة التعلم؟') }}</h2>
+    <p>{{ __('انضم إلى متدربي المعهد وخذ الخطوة الأولى نحو أهدافك.') }}</p>
+    <div class="row" style="justify-content:center">
+        @auth
+            <a href="{{ route('courses.index') }}" class="btn btn-lg">{{ __('تصفح الدورات') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
+        @else
+            <a href="{{ route('register') }}" class="btn btn-lg">{{ __('أنشئ حسابك مجاناً') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
+        @endauth
+        <a href="{{ route('certificates.verify') }}" class="btn btn-lg btn-ghost">{{ __('التحقق من شهادة') }}</a>
+    </div>
+    @if($learnersCount > 0)
+        <div class="learners">
+            <div class="avatars">
+                <span style="background:#c4b5fd">م</span><span style="background:#93c5fd">س</span><span style="background:#86efac">خ</span>
+            </div>
+            <div><b>+{{ number_format($learnersCount) }}</b><small>{{ __('متدرب نشط') }} · {{ $coursesCount }} {{ __('دورة') }}</small></div>
+        </div>
+    @endif
 </section>
 @endsection

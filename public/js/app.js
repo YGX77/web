@@ -45,3 +45,12 @@ document.querySelectorAll('[data-show-when]').forEach(function (el) {
     };
     tick();
 })();
+
+// Mobile navigation toggle
+document.querySelectorAll('[data-toggle-nav]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        const nav = document.getElementById(btn.getAttribute('aria-controls'));
+        const open = nav.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+});

@@ -105,6 +105,6 @@
 </div>
 
 @if($related->isNotEmpty())
-<section class="section"><h2>دورات ذات صلة</h2><div class="grid">@foreach($related as $course) @include('partials.course-card') @endforeach</div></section>
+<section class="section"><h2>دورات ذات صلة</h2><div class="course-grid">@foreach($related as $course) @include('partials.course-card') @endforeach</div></section>
 @endif
 @endsection

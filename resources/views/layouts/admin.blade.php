@@ -6,12 +6,15 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex">
     <title>{{ $title ?? 'لوحة الإدارة' }} | {{ setting('site_name', config('app.name')) }}</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=2">
 </head>
 <body class="admin">
 <div class="admin-layout">
     <aside class="admin-sidebar">
-        <a href="{{ route('admin.dashboard') }}" class="logo">لوحة الإدارة</a>
+        <a href="{{ route('admin.dashboard') }}" class="logo">@include('partials.icon', ['name' => 'logo', 'class' => 'logo-mark']) لوحة الإدارة</a>
         <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>الرئيسية</a>
         @foreach(config('admin.menu') as $group => $items)
             @php($visible = collect($items)->filter(fn ($i) => auth()->user()->can($i[2])))
@@ -30,13 +33,13 @@
     <main class="admin-main">
         <div class="admin-top">
             <h1>{{ $title ?? '' }}</h1>
-            <div>{{ auth()->user()->name }} — {{ auth()->user()->role?->label }}</div>
+            <div class="who">{{ auth()->user()->name }} — {{ auth()->user()->role?->label }}</div>
         </div>
         @include('partials.flash')
         @yield('content')
     </main>
 </div>
-<script src="{{ asset('js/app.js') }}?v=1"></script>
+<script src="{{ asset('js/app.js') }}?v=2"></script>
 @stack('scripts')
 </body>
 </html>

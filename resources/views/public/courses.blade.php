@@ -9,7 +9,7 @@
     <select name="sort"><option value="">الترتيب الافتراضي</option><option value="newest" @selected(request('sort') === 'newest')>الأحدث</option><option value="popular" @selected(request('sort') === 'popular')>الأكثر تسجيلاً</option><option value="price_asc" @selected(request('sort') === 'price_asc')>السعر: من الأقل</option><option value="price_desc" @selected(request('sort') === 'price_desc')>السعر: من الأعلى</option></select>
     <button class="btn">تصفية</button>
 </form>
-<div class="grid">
+<div class="course-grid">
     @forelse($courses as $course) @include('partials.course-card') @empty <p>لا توجد نتائج مطابقة.</p> @endforelse
 </div>
 {{ $courses->links() }}

@@ -13,7 +13,11 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     @isset($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endisset
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=2">
+    <meta name="theme-color" content="#0c0a13">
     @stack('head')
 </head>
 <body>
@@ -25,35 +29,38 @@
 @endif
 <header class="site-header">
     <div class="container header-inner">
-        <a href="{{ route('home') }}" class="logo">{{ setting('site_name', config('app.name')) }}</a>
-        <nav class="main-nav">
-            <a href="{{ route('courses.index') }}">{{ __('الدورات والبرامج') }}</a>
-            <a href="{{ route('packages.index') }}">{{ __('الباقات') }}</a>
-            <a href="{{ route('events.index') }}">{{ __('الفعاليات') }}</a>
-            <a href="{{ route('blog.index') }}">{{ __('المدونة') }}</a>
-            <a href="{{ route('library.index') }}">{{ __('المكتبة') }}</a>
-            <a href="{{ route('founder') }}">{{ __('الدكتور أحمد جاد') }}</a>
-            <a href="{{ route('about') }}">{{ __('من نحن') }}</a>
-            <a href="{{ route('contact') }}">{{ __('اتصل بنا') }}</a>
+        <a href="{{ route('home') }}" class="logo">@include('partials.icon', ['name' => 'logo', 'class' => 'logo-mark']) {{ setting('site_name', config('app.name')) }}</a>
+        <nav class="main-nav" id="main-nav">
+            @foreach([
+                'home' => ['الرئيسية', 'home'],
+                'courses.index' => ['الدورات', 'courses.*'],
+                'packages.index' => ['الباقات', 'packages.*'],
+                'events.index' => ['الفعاليات', 'events.*'],
+                'founder' => ['الدكتور أحمد جاد', 'founder'],
+                'about' => ['من نحن', 'about'],
+                'blog.index' => ['المدونة', 'blog.*'],
+            ] as $route => [$label, $pattern])
+                <a href="{{ route($route) }}" @class(['active' => request()->routeIs($pattern)])>{{ __($label) }}</a>
+            @endforeach
+            @guest<a href="{{ route('login') }}" class="show-sm">{{ __('تسجيل الدخول') }}</a>@endguest
         </nav>
         <div class="user-nav">
+            <a href="{{ route('courses.index') }}" class="icon-btn hide-sm" aria-label="{{ __('بحث') }}">@include('partials.icon', ['name' => 'search'])</a>
             @auth
                 @php($unread = auth()->user()->unreadNotifications()->count())
-                <a href="{{ route('student.notifications') }}">🔔 @if($unread)<span class="badge">{{ $unread }}</span>@endif</a>
-                <a href="{{ route('student.dashboard') }}">{{ __('حسابي') }}</a>
-                @if(auth()->user()->isStaff())<a href="{{ route('admin.dashboard') }}">{{ __('لوحة الإدارة') }}</a>@endif
-                <form method="post" action="{{ route('logout') }}" class="inline">@csrf<button class="link">{{ __('خروج') }}</button></form>
+                <a href="{{ route('student.notifications') }}" class="icon-btn" aria-label="{{ __('الإشعارات') }}">@include('partials.icon', ['name' => 'bell'])@if($unread)<span class="badge">{{ $unread }}</span>@endif</a>
+                @if(auth()->user()->isStaff())<a href="{{ route('admin.dashboard') }}" class="hide-sm">{{ __('لوحة الإدارة') }}</a>@endif
+                <a href="{{ route('student.dashboard') }}" class="btn btn-sm">{{ __('حسابي') }}</a>
             @else
-                <a href="{{ route('login') }}">{{ __('تسجيل الدخول') }}</a>
-                <a href="{{ route('register') }}" class="btn btn-sm">{{ __('إنشاء حساب') }}</a>
+                <a href="{{ route('login') }}" class="hide-sm">{{ __('تسجيل الدخول') }}</a>
+                <a href="{{ route('register') }}" class="btn btn-sm">{{ __('ابدأ الآن') }}</a>
             @endauth
             @if(count(config('app.enabled_locales')) > 1)
-                <span class="lang">
-                    @foreach(config('app.enabled_locales') as $code)
-                        <a href="?lang={{ $code }}">{{ $locales[$code]['name'] ?? $code }}</a>
-                    @endforeach
+                <span class="lang hide-sm">
+                    @foreach(config('app.enabled_locales') as $code)<a href="?lang={{ $code }}">{{ $locales[$code]['name'] ?? $code }}</a> @endforeach
                 </span>
             @endif
+            <button class="nav-toggle" type="button" aria-label="{{ __('القائمة') }}" aria-controls="main-nav" data-toggle-nav>@include('partials.icon', ['name' => 'menu'])</button>
         </div>
     </div>
 </header>
@@ -84,27 +91,57 @@
 <footer class="site-footer">
     <div class="container footer-grid">
         <div>
-            <strong>{{ setting('site_name', config('app.name')) }}</strong>
+            <a href="{{ route('home') }}" class="logo">@include('partials.icon', ['name' => 'logo', 'class' => 'logo-mark']) {{ setting('site_name', config('app.name')) }}</a>
             <p>{{ setting('site_tagline') }}</p>
+            <div class="socials">
+                @foreach(['x' => 'x', 'youtube' => 'youtube', 'facebook' => 'facebook', 'instagram' => 'instagram', 'telegram' => 'telegram'] as $key => $icon)
+                    @if(setting('social_'.$key))<a href="{{ setting('social_'.$key) }}" target="_blank" rel="noopener" aria-label="{{ $key }}">@include('partials.icon', ['name' => $icon])</a>@endif
+                @endforeach
+                @if(setting('contact_whatsapp'))<a href="https://wa.me/{{ setting('contact_whatsapp') }}" target="_blank" rel="noopener" aria-label="WhatsApp">@include('partials.icon', ['name' => 'whatsapp'])</a>@endif
+                @if(setting('contact_email'))<a href="mailto:{{ setting('contact_email') }}" aria-label="Email">@include('partials.icon', ['name' => 'mail'])</a>@endif
+            </div>
         </div>
         <div>
+            <h4>{{ __('التعلم') }}</h4>
+            <a href="{{ route('courses.index') }}">{{ __('الدورات والبرامج') }}</a>
+            <a href="{{ route('packages.index') }}">{{ __('الباقات والاشتراكات') }}</a>
+            <a href="{{ route('events.index') }}">{{ __('الفعاليات والمحاضرات') }}</a>
+            <a href="{{ route('library.index') }}">{{ __('المكتبة التعليمية') }}</a>
+        </div>
+        <div>
+            <h4>{{ __('المعهد') }}</h4>
+            <a href="{{ route('about') }}">{{ __('من نحن') }}</a>
+            <a href="{{ route('founder') }}">{{ __('الدكتور أحمد جاد') }}</a>
+            <a href="{{ route('blog.index') }}">{{ __('المدونة') }}</a>
             <a href="{{ route('testimonials.index') }}">{{ __('آراء المتدربين') }}</a>
-            <a href="{{ route('certificates.verify') }}">{{ __('التحقق من الشهادات') }}</a>
+        </div>
+        <div>
+            <h4>{{ __('الدعم') }}</h4>
             <a href="{{ route('faq') }}">{{ __('الأسئلة الشائعة') }}</a>
             <a href="{{ route('contact') }}">{{ __('اتصل بنا') }}</a>
+            <a href="{{ route('certificates.verify') }}">{{ __('التحقق من الشهادات') }}</a>
+            @auth<a href="{{ route('student.support') }}">{{ __('الدعم الفني') }}</a>@endauth
         </div>
         <div>
-            @if(setting('contact_email'))<div>✉ {{ setting('contact_email') }}</div>@endif
-            @if(setting('contact_phone'))<div>☎ <span dir="ltr">{{ setting('contact_phone') }}</span></div>@endif
-            @if(setting('contact_whatsapp'))<div><a href="https://wa.me/{{ setting('contact_whatsapp') }}" target="_blank" rel="noopener">WhatsApp</a></div>@endif
+            <h4>{{ __('اشترك في النشرة البريدية') }}</h4>
+            <p>{{ __('احصل على أحدث الدورات والفعاليات والعروض.') }}</p>
+            <form method="post" action="{{ route('newsletter.subscribe') }}" class="newsletter">
+                @csrf
+                <input type="email" name="email" placeholder="{{ __('بريدك الإلكتروني') }}" required aria-label="{{ __('بريدك الإلكتروني') }}">
+                <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+                <button class="btn" aria-label="{{ __('اشترك') }}">@include('partials.icon', ['name' => 'arrow'])</button>
+            </form>
         </div>
     </div>
-    <div class="container copyright">© {{ date('Y') }} {{ setting('site_name', config('app.name')) }}</div>
+    <div class="container copyright">
+        <span>© {{ date('Y') }} {{ setting('site_name', config('app.name')) }}. {{ __('جميع الحقوق محفوظة.') }}</span>
+        <span><a href="{{ route('faq') }}">{{ __('سياسة الخصوصية') }}</a><a href="{{ route('faq') }}">{{ __('شروط الاستخدام') }}</a></span>
+    </div>
 </footer>
 @if(setting('contact_whatsapp'))
-    <a class="wa-float" href="https://wa.me/{{ setting('contact_whatsapp') }}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+    <a class="wa-float" href="https://wa.me/{{ setting('contact_whatsapp') }}" target="_blank" rel="noopener" aria-label="WhatsApp">@include('partials.icon', ['name' => 'whatsapp'])</a>
 @endif
-<script src="{{ asset('js/app.js') }}?v=1"></script>
+<script src="{{ asset('js/app.js') }}?v=2"></script>
 @stack('scripts')
 </body>
 </html>

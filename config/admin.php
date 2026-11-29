@@ -23,6 +23,7 @@ return [
         'testimonials' => Resources\TestimonialResource::class,
         'faqs' => Resources\FaqResource::class,
         'campaigns' => Resources\CampaignResource::class,
+        'subscribers' => Resources\SubscriberResource::class,
         'activity' => Resources\ActivityLogResource::class,
     ],
 
@@ -54,6 +55,7 @@ return [
             'آراء المتدربين' => ['admin.resources.index', ['testimonials'], 'content.manage'],
             'الأسئلة الشائعة' => ['admin.resources.index', ['faqs'], 'content.manage'],
             'الإشعارات والحملات' => ['admin.resources.index', ['campaigns'], 'notifications.manage'],
+            'النشرة البريدية' => ['admin.resources.index', ['subscribers'], 'notifications.manage'],
             'تذاكر الدعم' => ['admin.tickets.index', [], 'support.manage'],
             'رسائل التواصل' => ['admin.messages.index', [], 'support.manage'],
         ],

@@ -10,6 +10,6 @@
     </div>
 </div>
 @if($courses->isNotEmpty())
-<section class="section"><h2>دورات الدكتور</h2><div class="grid">@foreach($courses as $course) @include('partials.course-card') @endforeach</div></section>
+<section class="section"><h2>دورات الدكتور</h2><div class="course-grid">@foreach($courses as $course) @include('partials.course-card') @endforeach</div></section>
 @endif
 @endsection

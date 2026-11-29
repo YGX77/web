@@ -34,6 +34,13 @@ class PagesTest extends TestCase
         $this->get(route('blog.show', \App\Models\Post::first()))->assertOk();
     }
 
+    public function test_newsletter_subscription(): void
+    {
+        $this->post('/newsletter', ['email' => 'Fan@Example.com'])->assertRedirect()->assertSessionHas('success');
+        $this->post('/newsletter', ['email' => 'fan@example.com'])->assertRedirect();
+        $this->assertSame(1, \App\Models\Subscriber::where('email', 'fan@example.com')->count());
+    }
+
     public function test_guest_is_redirected_from_private_areas(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');

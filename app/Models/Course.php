@@ -41,6 +41,39 @@ class Course extends Model
         return $query->where('status', 'published');
     }
 
+    /** Rating, learner count and total video length for course cards (avoids N+1 queries). */
+    public function scopeWithCardStats(Builder $query): Builder
+    {
+        return $query->withCount('enrollments')
+            ->withAvg(['testimonials as rating_avg' => fn ($q) => $q->where('is_approved', true)], 'rating')
+            ->withCount(['testimonials as rating_count' => fn ($q) => $q->where('is_approved', true)])
+            ->withSum('lessons as total_seconds', 'duration_seconds');
+    }
+
+    public function hoursLabel(): ?string
+    {
+        $seconds = $this->total_seconds ?? $this->lessons()->sum('duration_seconds');
+        if ($seconds >= 3600) {
+            return round($seconds / 3600).' س';
+        }
+        if ($seconds > 0) {
+            return ceil($seconds / 60).' د';
+        }
+
+        return $this->duration;
+    }
+
+    /** Card badge: [label, css-class] or null. */
+    public function badge(): ?array
+    {
+        return match (true) {
+            $this->isFree() => ['مجانية', 'pill-free'],
+            $this->is_featured => ['الأكثر طلباً', 'pill-best'],
+            $this->published_at && $this->published_at->gt(now()->subDays(30)) => ['جديدة', 'pill-new'],
+            default => [$this->typeLabel(), 'pill-type'],
+        };
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class);

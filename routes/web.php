@@ -37,6 +37,7 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/certificates/{code}', 'certificate')->name('certificates.show');
     Route::get('/faq', 'faq')->name('faq');
     Route::get('/contact', 'contact')->name('contact');
+    Route::post('/newsletter', 'subscribe')->name('newsletter.subscribe')->middleware('throttle:5,1');
     Route::post('/contact', 'sendContact')->name('contact.send')->middleware('throttle:5,1');
     Route::get('/sitemap.xml', 'sitemap')->name('sitemap');
     Route::get('/robots.txt', 'robots');

@@ -4,7 +4,7 @@
 <p class="muted">{{ \App\Models\Ticket::DEPARTMENTS[$ticket->department] ?? '' }} · <span class="status status-{{ $ticket->status }}">{{ \App\Models\Ticket::STATUSES[$ticket->status] }}</span></p>
 <div class="stack">
     @foreach($ticket->replies as $reply)
-        <div class="box" @if($reply->is_staff) style="background:#f1f8f6" @endif>
+        <div @class(["box", "staff-reply" => $reply->is_staff])>
             <b>{{ $reply->is_staff ? 'فريق الدعم — '.$reply->user->name : $reply->user->name }}</b> <span class="small muted">{{ $reply->created_at->format('Y-m-d H:i') }}</span>
             <p>{!! nl2br(e($reply->body)) !!}</p>
         </div>
