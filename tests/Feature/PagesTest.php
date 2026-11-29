@@ -41,6 +41,20 @@ class PagesTest extends TestCase
         $this->assertSame(1, \App\Models\Subscriber::where('email', 'fan@example.com')->count());
     }
 
+    public function test_static_site_export(): void
+    {
+        config(['app.url' => 'https://example.github.io/web']);
+        $dir = 'storage/framework/testing/static-export';
+        $this->artisan('site:export', ['dir' => $dir])->assertSuccessful();
+        $index = file_get_contents(base_path($dir.'/index.html'));
+        $this->assertStringContainsString('https://example.github.io/web/css/app.css', $index);
+        $this->assertStringContainsString('static-banner', $index);
+        $this->assertStringContainsString('https://example.github.io/web/courses/type-live/', $index);
+        $this->assertFileExists(base_path($dir.'/courses/'.Course::first()->slug.'/index.html'));
+        $this->assertFileExists(base_path($dir.'/404.html'));
+        \Illuminate\Support\Facades\File::deleteDirectory(base_path($dir));
+    }
+
     public function test_guest_is_redirected_from_private_areas(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');

@@ -1,0 +1,67 @@
+name: GitHub Pages (static preview)
+
+# Builds the public pages of the platform as static HTML and publishes them to GitHub Pages.
+# One-time setup: repository Settings → Pages → Build and deployment → Source: "GitHub Actions".
+on:
+  push:
+    branches: [main, master, claude/fervent-hopper-a306f1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, intl
+          coverage: none
+
+      - run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Build demo database
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force --seed --seeder=DemoSeeder
+
+      - name: Export static site
+        env:
+          APP_URL: ${{ steps.pages.outputs.base_url }}
+          APP_ENV: production
+          APP_DEBUG: 'false'
+          STATIC_EXPORT: 'true'
+          SESSION_DRIVER: array
+          CACHE_STORE: array
+        run: php artisan site:export _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

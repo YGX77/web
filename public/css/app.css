@@ -331,3 +331,7 @@ tbody tr:hover td, .table-wrap tr:hover td { background: rgba(255, 255, 255, .01
 [dir="ltr"] .icon-arrow-flip, [dir="ltr"] .newsletter .icon, [dir="ltr"] .btn .icon-arrow { transform: scaleX(-1); }
 .show-sm { display: none; }
 @media (max-width: 900px) { .main-nav .show-sm { display: block; } .logo { font-size: .95rem; } }
+.static-banner { background: linear-gradient(90deg, #4c1d95, #6d28d9); color: #f5f3ff; text-align: center; padding: 8px 16px; font-size: .86rem; }
+.static-banner a { color: #fff; font-weight: 700; text-decoration: underline; margin-inline-start: 6px; }
+.error-page { text-align: center; padding: 64px 0; }
+.error-page .code { font-size: clamp(4rem, 12vw, 7rem); font-weight: 800; color: var(--primary); line-height: 1; }

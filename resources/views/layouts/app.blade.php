@@ -27,6 +27,12 @@
         <form method="post" action="{{ route('admin.stop-impersonating') }}" class="inline">@csrf<button class="btn btn-sm">العودة لحسابي</button></form>
     </div>
 @endif
+@if(config('app.static_export'))
+    <div class="static-banner">
+        {{ __('هذه نسخة عرض للموقع. التسجيل والدفع وقاعة التعلم ولوحة الإدارة تعمل في النسخة الكاملة من المنصة.') }}
+        @if(config('app.full_app_url'))<a href="{{ config('app.full_app_url') }}">{{ __('افتح المنصة الكاملة') }}</a>@endif
+    </div>
+@endif
 <header class="site-header">
     <div class="container header-inner">
         <a href="{{ route('home') }}" class="logo">@include('partials.icon', ['name' => 'logo', 'class' => 'logo-mark']) {{ setting('site_name', config('app.name')) }}</a>
@@ -140,6 +146,15 @@
 </footer>
 @if(setting('contact_whatsapp'))
     <a class="wa-float" href="https://wa.me/{{ setting('contact_whatsapp') }}" target="_blank" rel="noopener" aria-label="WhatsApp">@include('partials.icon', ['name' => 'whatsapp'])</a>
+@endif
+@if(config('app.static_export'))
+<script>
+    // Static preview: there is no server to receive forms.
+    document.addEventListener('submit', function (e) {
+        e.preventDefault();
+        alert(@json(__('هذه نسخة عرض ثابتة من الموقع، والنماذج (التسجيل، الدخول، الدفع، البحث) تعمل في النسخة الكاملة من المنصة.')));
+    }, true);
+</script>
 @endif
 <script src="{{ asset('js/app.js') }}?v=2"></script>
 @stack('scripts')

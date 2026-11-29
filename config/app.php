@@ -57,6 +57,11 @@ return [
     // Force every generated URL to use APP_URL (needed behind some proxies, e.g. GitHub Codespaces).
     'force_url' => (bool) env('FORCE_APP_URL', false),
 
+    // True while rendering the static preview (php artisan site:export): forms are disabled.
+    'static_export' => (bool) env('STATIC_EXPORT', false),
+    // Where the full (PHP) platform runs, linked from the static preview banner. Optional.
+    'full_app_url' => env('FULL_APP_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
