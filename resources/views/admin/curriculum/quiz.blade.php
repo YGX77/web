@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['title' => 'اختبار: '.$quiz->title])
+@section('actions')<a class="btn btn-ghost btn-sm" href="{{ route('admin.curriculum', $course) }}">@include('partials.icon', ['name' => 'arrow', 'class' => 'icon-back']) منهج {{ $course->title }}</a>@endsection
 @section('content')
-<p><a href="{{ route('admin.curriculum', $course) }}">← منهج {{ $course->title }}</a></p>
 <form method="post" action="{{ route('admin.quizzes.update', $quiz) }}" class="box">@csrf @method('put')
     <div class="form-grid">
         <div><label>العنوان</label><input type="text" name="title" value="{{ $quiz->title }}" required></div>
@@ -12,7 +12,7 @@
             <label class="checkbox"><input type="checkbox" name="is_final" value="1" @checked($quiz->is_final)> اختبار نهائي</label></div>
         <div class="full"><label>التعليمات</label><textarea name="description">{{ $quiz->description }}</textarea></div>
     </div>
-    <p class="row"><button class="btn">حفظ</button></p>
+    <div class="form-actions"><button class="btn btn-navy">حفظ</button></div>
 </form>
 <form method="post" action="{{ route('admin.quizzes.destroy', $quiz) }}">@csrf @method('delete')<button class="link" style="color:var(--danger)" data-confirm="حذف الاختبار ونتائجه؟">حذف الاختبار</button></form>
 

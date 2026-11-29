@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['title' => 'منهج: '.$course->title])
+@section('actions')<a class="btn btn-outline btn-sm" href="{{ route('admin.courses.learners', $course) }}">@include('partials.icon', ['name' => 'users']) المتدربون والتقدم</a><a class="btn btn-outline btn-sm" href="{{ route('courses.show', $course) }}" target="_blank">@include('partials.icon', ['name' => 'external']) معاينة الصفحة</a><a class="btn btn-ghost btn-sm" href="{{ route('admin.resources.edit', ['courses', $course->id]) }}">@include('partials.icon', ['name' => 'arrow', 'class' => 'icon-back']) بيانات الدورة</a>@endsection
 @section('content')
-<p><a href="{{ route('admin.resources.edit', ['courses', $course->id]) }}">← بيانات الدورة</a> · <a href="{{ route('courses.show', $course) }}" target="_blank">معاينة الصفحة</a> · <a href="{{ route('admin.courses.learners', $course) }}">المتدربون والتقدم</a></p>
 <p class="muted">الهيكل: المستويات ← الوحدات ← الدروس (فيديو / محاضرة مباشرة / نص / ملف) + الاختبارات. غيّر أرقام الترتيب ثم اضغط «حفظ الترتيب».</p>
 
 <form method="post" action="{{ route('admin.curriculum.reorder', $course) }}" id="reorder">@csrf</form>

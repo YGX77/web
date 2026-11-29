@@ -48,6 +48,34 @@ class DashboardController extends Controller
         $recentOrders = $user->can('orders.manage') ? Order::with('user')->latest()->take(8)->get() : collect();
         $pendingTransfers = $user->can('orders.manage') ? Payment::with('order.user')->where('status', 'pending_review')->latest()->take(8)->get() : collect();
 
-        return view('admin.dashboard', compact('stats', 'courses', 'upcomingLive', 'recentOrders', 'pendingTransfers'));
+        // Last six calendar months, oldest first, for the two charts.
+        $months = collect(range(5, 0))->map(fn ($i) => now()->startOfMonth()->subMonths($i));
+        $since = $months->first();
+        $monthKey = fn ($date) => $date?->format('Y-m');
+        $series = fn ($rows, $value) => $months->map(fn ($m) => [
+            'label' => $m->translatedFormat('M'),
+            'value' => (float) ($rows[$m->format('Y-m')] ?? 0),
+        ])->all();
+
+        $revenueChart = null;
+        if ($user->can('reports.view') || $user->can('orders.manage')) {
+            $paid = Payment::where('status', 'paid')->where('paid_at', '>=', $since)->get(['amount', 'paid_at'])
+                ->groupBy(fn ($p) => $monthKey($p->paid_at))->map->sum('amount');
+            $revenueChart = $series($paid, 'amount');
+        }
+
+        $enrollmentChart = null;
+        $recentEnrollments = collect();
+        if ($user->can('students.manage') || $user->can('enrollments.manage')) {
+            $joined = Enrollment::where('created_at', '>=', $since)->get(['created_at'])
+                ->groupBy(fn ($e) => $monthKey($e->created_at))->map->count();
+            $enrollmentChart = $series($joined, 'count');
+            $recentEnrollments = Enrollment::with(['user', 'course'])->latest()->take(6)->get();
+        }
+
+        $publishedCourses = Course::published()->count();
+
+        return view('admin.dashboard', compact('stats', 'courses', 'upcomingLive', 'recentOrders', 'pendingTransfers',
+            'revenueChart', 'enrollmentChart', 'recentEnrollments', 'publishedCourses'));
     }
 }

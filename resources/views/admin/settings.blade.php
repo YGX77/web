@@ -7,24 +7,27 @@
         <div class="form-grid">
             @foreach($fields as $key => [$label, $type])
                 <div @class(['full' => $type === 'textarea'])>
-                    <label>{{ $label }}</label>
-                    @if($type === 'textarea')<textarea name="{{ $key }}">{{ old($key, $values[$key] ?? '') }}</textarea>
-                    @else<input type="text" name="{{ $key }}" value="{{ old($key, $values[$key] ?? '') }}">@endif
+                    <label for="s-{{ $key }}">{{ $label }}</label>
+                    @if($type === 'textarea')<textarea id="s-{{ $key }}" name="{{ $key }}">{{ old($key, $values[$key] ?? '') }}</textarea>
+                    @else<input id="s-{{ $key }}" type="text" name="{{ $key }}" value="{{ old($key, $values[$key] ?? '') }}">@endif
                 </div>
             @endforeach
         </div>
     @endforeach
-    <p><button class="btn">حفظ الإعدادات</button></p>
+    <div class="form-actions"><button class="btn btn-navy">حفظ الإعدادات</button></div>
 </form>
 
-<div class="box section">
-    <h2>النسخ الاحتياطي</h2>
+<div class="box" style="margin-top:24px">
+    <div class="panel-head"><h2>النسخ الاحتياطي</h2><form method="post" action="{{ route('admin.settings.backup') }}">@csrf<button class="btn btn-outline btn-sm">@include('partials.icon', ['name' => 'database']) إنشاء نسخة الآن</button></form></div>
     <p class="muted">تُنشأ نسخة احتياطية تلقائياً يومياً (قاعدة البيانات + الملفات المرفوعة) ويُحتفظ بآخر {{ config('lms.backup.keep') }} نسخة. يُنصح بنسخها دورياً إلى تخزين خارجي.</p>
-    <form method="post" action="{{ route('admin.settings.backup') }}">@csrf<button class="btn btn-outline">إنشاء نسخة الآن</button></form>
-    <ul>@foreach($backups as $file)<li><a href="{{ route('admin.settings.backups.download', basename($file)) }}">{{ basename($file) }}</a></li>@endforeach</ul>
+    @if(count($backups))
+    <ul class="fact-list">@foreach($backups as $file)<li><span dir="ltr">{{ basename($file) }}</span><a class="row-action" href="{{ route('admin.settings.backups.download', basename($file)) }}">@include('partials.icon', ['name' => 'download']) تنزيل</a></li>@endforeach</ul>
+    @else
+    <p class="muted small">لا توجد نسخ احتياطية محفوظة بعد.</p>
+    @endif
 </div>
 
-<div class="box section">
+<div class="box" style="margin-top:24px">
     <h2>إعدادات الخادم (ملف .env)</h2>
     <ul class="small">
         <li>بوابات الدفع المفعلة: <code>PAYMENT_GATEWAYS={{ implode(',', config('lms.gateways')) }}</code> — مفاتيح Stripe: <code>STRIPE_SECRET</code></li>

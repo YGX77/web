@@ -20,9 +20,17 @@ class PublicController extends Controller
 {
     public function home()
     {
+        $popular = Course::published()->withCardStats()->with(['category', 'instructor'])->orderByDesc('is_featured')->orderByDesc('enrollments_count')->latest('published_at')->take(8)->get();
+        $lead = $popular->first();
+
         return view('public.home', [
-            'popular' => Course::published()->withCardStats()->orderByDesc('is_featured')->orderByDesc('enrollments_count')->latest('published_at')->take(8)->get(),
-            'programs' => Course::published()->withCardStats()->where('type', 'program')->latest('published_at')->take(4)->get(),
+            'popular' => $popular,
+            'spotlight' => $lead?->load(['levels.modules.lessons']),
+            'programs' => Course::published()->withCardStats()->with(['category', 'instructor'])->where('type', 'program')->latest('published_at')->take(4)->get(),
+            'instructor' => \App\Models\User::whereHas('teachingCourses', fn ($q) => $q->published())->withCount(['teachingCourses' => fn ($q) => $q->published()])->orderByDesc('teaching_courses_count')->first(),
+            'faqs' => feature('faq') ? \App\Models\Faq::where('is_active', true)->orderBy('position')->take(6)->get() : collect(),
+            'lessonsCount' => \App\Models\Lesson::whereHas('course', fn ($q) => $q->published())->count(),
+            'certificatesCount' => feature('certificates') ? \App\Models\Certificate::whereNull('revoked_at')->count() : 0,
             'categories' => Category::orderBy('position')->withCount(['courses' => fn ($q) => $q->published()])->take(8)->get(),
             'learnersCount' => \App\Models\Enrollment::distinct('user_id')->count('user_id'),
             'coursesCount' => Course::published()->count(),
