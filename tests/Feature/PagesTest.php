@@ -73,7 +73,7 @@ class PagesTest extends TestCase
 
     public function test_every_admin_screen_renders_for_admin(): void
     {
-        $admin = User::where('email', 'admin@jad-institute.test')->first();
+        $admin = User::whereHas('role', fn ($q) => $q->where('name', 'admin'))->first();
         $course = Course::first();
         $this->actingAs($admin);
 
