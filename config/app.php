@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Force every generated URL to use APP_URL (needed behind some proxies, e.g. GitHub Codespaces).
+    'force_url' => (bool) env('FORCE_APP_URL', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

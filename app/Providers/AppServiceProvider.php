@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -36,6 +37,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('courses.manage-any', fn (User $user) => $user->hasPermission('courses.manage') || $user->hasPermission('courses.manage_all'));
+
+        // Behind a proxy that rewrites the Host header (e.g. GitHub Codespaces), build every URL from APP_URL.
+        if (config('app.force_url')) {
+            URL::forceRootUrl(config('app.url'));
+            URL::forceScheme(parse_url(config('app.url'), PHP_URL_SCHEME) ?: 'https');
+        }
 
         Paginator::defaultView('partials.pagination');
     }
