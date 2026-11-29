@@ -2,7 +2,7 @@
 @section('content')
 <p class="no-print"><button class="btn" onclick="window.print()">طباعة / حفظ PDF</button></p>
 <div class="receipt stack">
-    <div class="row between"><h1>إيصال دفع</h1><b>{{ setting('site_name', config('app.name')) }}</b></div>
+    <div class="row between"><h1>إيصال دفع</h1><img class="cert-logo" src="{{ asset('images/logo.png') }}" alt="{{ setting('site_name', config('app.name')) }}"></div>
     <table>
         <tr><th>رقم الإيصال</th><td>{{ $payment->receipt_number }}</td></tr>
         <tr><th>رقم الطلب</th><td>{{ $payment->order->number }}</td></tr>

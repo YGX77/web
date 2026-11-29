@@ -8,13 +8,14 @@
     <title>{{ $title ?? 'لوحة الإدارة' }} | {{ setting('site_name', config('app.name')) }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=2">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@800&display=swap">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=3">
 </head>
 <body class="admin">
 <div class="admin-layout">
     <aside class="admin-sidebar">
-        <a href="{{ route('admin.dashboard') }}" class="logo">@include('partials.icon', ['name' => 'logo', 'class' => 'logo-mark']) لوحة الإدارة</a>
+        <a href="{{ route('admin.dashboard') }}" class="logo">@include('partials.logo-mark', ['id' => 'a']) لوحة الإدارة</a>
         <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>الرئيسية</a>
         @foreach(config('admin.menu') as $group => $items)
             @php($visible = collect($items)->filter(fn ($i) => auth()->user()->can($i[2])))

@@ -15,9 +15,10 @@
     @isset($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endisset
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=2">
-    <meta name="theme-color" content="#0c0a13">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=3">
+    <meta name="theme-color" content="#06132b">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @stack('head')
 </head>
 <body>
@@ -35,7 +36,7 @@
 @endif
 <header class="site-header">
     <div class="container header-inner">
-        <a href="{{ route('home') }}" class="logo">@include('partials.icon', ['name' => 'logo', 'class' => 'logo-mark']) {{ setting('site_name', config('app.name')) }}</a>
+        @include('partials.brand', ['id' => 'h'])
         <nav class="main-nav" id="main-nav">
             @foreach([
                 'home' => ['الرئيسية', 'home'],
@@ -97,7 +98,8 @@
 <footer class="site-footer">
     <div class="container footer-grid">
         <div>
-            <a href="{{ route('home') }}" class="logo">@include('partials.icon', ['name' => 'logo', 'class' => 'logo-mark']) {{ setting('site_name', config('app.name')) }}</a>
+            @include('partials.brand', ['id' => 'f', 'large' => true])
+            <div class="brand-motto">KNOWLEDGE · PRACTICE · IMPACT</div>
             <p>{{ setting('site_tagline') }}</p>
             <div class="socials">
                 @foreach(['x' => 'x', 'youtube' => 'youtube', 'facebook' => 'facebook', 'instagram' => 'instagram', 'telegram' => 'telegram'] as $key => $icon)
@@ -140,7 +142,7 @@
         </div>
     </div>
     <div class="container copyright">
-        <span>© {{ date('Y') }} {{ setting('site_name', config('app.name')) }}. {{ __('جميع الحقوق محفوظة.') }}</span>
+        <span>© {{ date('Y') }} {{ setting('site_name', config('app.name')) }} · {{ __('أسسه الدكتور أحمد جاد أبو الوفا') }}</span>
         <span><a href="{{ route('faq') }}">{{ __('سياسة الخصوصية') }}</a><a href="{{ route('faq') }}">{{ __('شروط الاستخدام') }}</a></span>
     </div>
 </footer>

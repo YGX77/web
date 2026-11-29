@@ -3,7 +3,7 @@
 {{-- Hero --}}
 <section class="hero">
     <div>
-        <span class="hero-pill">@include('partials.icon', ['name' => 'star']) {{ __('تعلّم. تطوّر. أنجِز.') }}</span>
+        <span class="hero-pill">@include('partials.icon', ['name' => 'star']) {{ __('منهج · تدريب · تطوير') }}</span>
         <h1>{{ __('رحلتك نحو النجاح') }} <span class="accent">{{ __('تبدأ من هنا.') }}</span></h1>
         <p class="lead">{{ setting('home_intro', 'دورات وبرامج تدريبية عالية الجودة تبني مهاراتك وتطلق إمكاناتك — بالسرعة التي تناسبك.') }}</p>
         <div class="hero-actions">
@@ -18,27 +18,27 @@
     <div class="hero-art" aria-hidden="true">
         <svg viewBox="0 0 520 400" xmlns="http://www.w3.org/2000/svg">
             <defs>
-                <linearGradient id="g-book" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2340"/><stop offset="1" stop-color="#16121f"/></linearGradient>
-                <linearGradient id="g-page" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1ff"/><stop offset="1" stop-color="#b9b0d6"/></linearGradient>
-                <linearGradient id="g-cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3157"/><stop offset="1" stop-color="#1b1629"/></linearGradient>
-                <linearGradient id="g-tassel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+                <linearGradient id="g-book" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16336a"/><stop offset="1" stop-color="#0a1d3d"/></linearGradient>
+                <linearGradient id="g-page" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbf7ee"/><stop offset="1" stop-color="#d9c9a6"/></linearGradient>
+                <linearGradient id="g-cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173a75"/><stop offset="1" stop-color="#0b2048"/></linearGradient>
+                <linearGradient id="g-tassel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c68a"/><stop offset="1" stop-color="#a8823e"/></linearGradient>
             </defs>
-            <path d="M40 330c40-200 180-300 330-260" fill="none" stroke="#2c2545" stroke-width="2"/>
-            <path d="M120 70l6 14 14 6-14 6-6 14-6-14-14-6 14-6Z" fill="#a78bfa" opacity=".7"/>
-            <path d="M80 130l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#a78bfa" opacity=".5"/>
+            <path d="M40 330c40-200 180-300 330-260" fill="none" stroke="#1a3563" stroke-width="2"/>
+            <path d="M120 70l6 14 14 6-14 6-6 14-6-14-14-6 14-6Z" fill="#c9a25a" opacity=".7"/>
+            <path d="M80 130l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#c9a25a" opacity=".5"/>
             <ellipse cx="290" cy="352" rx="210" ry="22" fill="#000" opacity=".35"/>
             {{-- books --}}
             <rect x="110" y="268" width="330" height="70" rx="10" fill="url(#g-book)"/>
             <rect x="120" y="280" width="140" height="46" rx="6" fill="url(#g-page)"/>
-            <path d="M126 292h128M126 303h128M126 314h128" stroke="#8a80ad" stroke-width="1.4"/>
+            <path d="M126 292h128M126 303h128M126 314h128" stroke="#a8936a" stroke-width="1.4"/>
             <rect x="150" y="212" width="290" height="62" rx="10" fill="url(#g-book)"/>
             <rect x="160" y="224" width="120" height="40" rx="6" fill="url(#g-page)"/>
-            <path d="M166 236h108M166 246h108M166 256h108" stroke="#8a80ad" stroke-width="1.4"/>
+            <path d="M166 236h108M166 246h108M166 256h108" stroke="#a8936a" stroke-width="1.4"/>
             {{-- cap --}}
-            <path d="M240 168c0 36 25 52 70 52s70-16 70-52v-26H240Z" fill="#221c33"/>
-            <path d="M150 120 310 62l160 58-160 58Z" fill="url(#g-cap)" stroke="#4a3f6e" stroke-width="1.5"/>
-            <circle cx="310" cy="120" r="8" fill="#a78bfa"/>
-            <path d="M310 120c40 8 78 18 98 34v62" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/>
+            <path d="M240 168c0 36 25 52 70 52s70-16 70-52v-26H240Z" fill="#0d2550"/>
+            <path d="M150 120 310 62l160 58-160 58Z" fill="url(#g-cap)" stroke="#2a4a80" stroke-width="1.5"/>
+            <circle cx="310" cy="120" r="8" fill="#c9a25a"/>
+            <path d="M310 120c40 8 78 18 98 34v62" fill="none" stroke="#c9a25a" stroke-width="5" stroke-linecap="round"/>
             <path d="M398 214h20l6 58c-10 6-22 6-32 0Z" fill="url(#g-tassel)"/>
         </svg>
     </div>
@@ -162,7 +162,7 @@
     @if($learnersCount > 0)
         <div class="learners">
             <div class="avatars">
-                <span style="background:#c4b5fd">م</span><span style="background:#93c5fd">س</span><span style="background:#86efac">خ</span>
+                <span style="background:#e3c68a">م</span><span style="background:#93c5fd">س</span><span style="background:#86efac">خ</span>
             </div>
             <div><b>+{{ number_format($learnersCount) }}</b><small>{{ __('متدرب نشط') }} · {{ $coursesCount }} {{ __('دورة') }}</small></div>
         </div>

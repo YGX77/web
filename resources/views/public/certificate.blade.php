@@ -3,7 +3,7 @@
 <p class="no-print row"><button class="btn" onclick="window.print()">طباعة / حفظ PDF</button> <a href="{{ route('certificates.verify', ['code' => $certificate->code]) }}">صفحة التحقق</a></p>
 @if(! $certificate->isValid())<div class="alert error">هذه الشهادة ملغاة.</div>@endif
 <div class="certificate">
-    <div class="muted">{{ setting('site_name', config('app.name')) }}</div>
+    <img class="cert-logo" src="{{ asset('images/logo.png') }}" alt="{{ setting('site_name', config('app.name')) }}">
     <h1>شهادة إتمام</h1>
     <p>يشهد المعهد بأن</p>
     <div class="name">{{ $certificate->recipient_name }}</div>
