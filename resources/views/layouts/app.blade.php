@@ -88,6 +88,7 @@
                 @feature('support_tickets')<a href="{{ route('student.support') }}" @class(['active' => request()->routeIs('student.support*')])>{{ __('الدعم الفني والإداري') }}</a>@endfeature
                 @feature('affiliates')<a href="{{ route('student.affiliate') }}" @class(['active' => request()->routeIs('student.affiliate')])>{{ __('التسويق بالعمولة') }}</a>@endfeature
                 <a href="{{ route('student.profile') }}" @class(['active' => request()->routeIs('student.profile')])>{{ __('الملف الشخصي') }}</a>
+                @feature('two_factor')<a href="{{ route('security') }}" @class(['active' => request()->routeIs('security')])>{{ __('الأمان والتحقق بخطوتين') }}</a>@endfeature
             </aside>
             <section class="student-content">@yield('student')</section>
         </div>

@@ -29,6 +29,8 @@
             @endif
         @endforeach
         <div class="menu-group">—</div>
+        <a href="{{ route('student.profile') }}">حسابي (البريد وكلمة المرور)</a>
+        @feature('two_factor')<a href="{{ route('security') }}">الأمان والتحقق بخطوتين</a>@endfeature
         <a href="{{ route('home') }}">عرض الموقع</a>
         <form method="post" action="{{ route('logout') }}">@csrf<button class="link">تسجيل الخروج</button></form>
     </aside>

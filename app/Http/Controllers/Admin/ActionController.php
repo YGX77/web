@@ -58,6 +58,15 @@ class ActionController extends Controller
         return back()->with('success', 'تم تحديث حالة العمولة.');
     }
 
+    /** Lost phone: removes 2FA so the user can log in with the password and enrol again. */
+    public function resetTwoFactor(User $user, \App\Services\TwoFactorService $twoFactor)
+    {
+        $twoFactor->disable($user);
+        ActivityLog::record('2fa:reset-by-admin', $user);
+
+        return back()->with('success', 'تم إلغاء التحقق بخطوتين لهذا الحساب. يمكنه الدخول بكلمة المرور وإعادة التفعيل.');
+    }
+
     /** Lets an administrator see the platform exactly as a learner does (support / QA). */
     public function impersonate(Request $request, User $user)
     {

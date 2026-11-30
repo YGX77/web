@@ -59,6 +59,8 @@ return [
         'registration' => ['group' => 'accounts', 'label' => 'إنشاء حسابات جديدة', 'help' => 'عند الإيقاف لا يمكن لأحد التسجيل؛ يمكن للإدارة إنشاء الحسابات يدوياً.', 'routes' => ['register']],
         'password_reset' => ['group' => 'accounts', 'label' => 'استعادة كلمة المرور بالبريد', 'routes' => ['password.*']],
         'profile_edit' => ['group' => 'accounts', 'label' => 'تعديل المتدرب لبياناته الشخصية', 'routes' => ['student.profile.update']],
+        'two_factor' => ['group' => 'accounts', 'label' => 'التحقق بخطوتين (2FA) عبر تطبيق المصادقة', 'help' => 'Google Authenticator / Microsoft Authenticator / Authy.', 'routes' => ['security', 'two-factor.*']],
+        'two_factor_required_staff' => ['group' => 'accounts', 'label' => 'إلزام فريق الإدارة بالتحقق بخطوتين', 'default' => false, 'requires' => 'two_factor', 'help' => 'من لم يفعّله لا يستطيع دخول لوحة الإدارة حتى يفعّله.'],
         'impersonation' => ['group' => 'accounts', 'label' => 'دخول الإدارة بحساب المستخدم (للدعم)', 'routes' => ['admin.users.impersonate']],
 
         // ---- Catalog

@@ -20,11 +20,21 @@ class AuthController extends Controller
     {
         $credentials = $request->validate(['email' => 'required|email', 'password' => 'required']);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $user = Auth::getProvider()->retrieveByCredentials(['email' => $credentials['email']]);
+        if (! $user || ! Auth::getProvider()->validateCredentials($user, $credentials)) {
             return back()->withErrors(['email' => 'بيانات الدخول غير صحيحة.'])->onlyInput('email');
         }
+
+        // Second step for accounts with two-factor authentication.
+        if (feature('two_factor') && $user->hasTwoFactorEnabled()) {
+            $request->session()->regenerate();
+            $request->session()->put(['login.id' => $user->id, 'login.remember' => $request->boolean('remember'), 'login.at' => now()->timestamp]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
+        Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
-        $user = $request->user();
         $user->forceFill(['last_login_at' => now()])->save();
 
         return redirect()->intended($user->isStaff() ? route('admin.dashboard') : route('student.dashboard'));

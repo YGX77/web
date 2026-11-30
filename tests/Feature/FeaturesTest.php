@@ -30,7 +30,7 @@ class FeaturesTest extends TestCase
         $features = app(Features::class);
         $states = [];
         foreach (array_keys($features->definitions()) as $key) {
-            $states[$key] = ! in_array($key, $keys, true);
+            $states[$key] = ! in_array($key, $keys, true) && ($features->definitions()[$key]['default'] ?? true);
         }
         $features->save($states);
     }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\Auth;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\CheckoutController;
@@ -50,7 +51,7 @@ Route::controller(PublicController::class)->group(function () {
 */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::get('/forgot-password', [PasswordController::class, 'showForgot'])->name('password.request');
@@ -59,6 +60,17 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordController::class, 'reset'])->name('password.update');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// Two-factor authentication
+Route::get('/two-factor-challenge', [Auth\TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge')->middleware('guest');
+Route::post('/two-factor-challenge', [Auth\TwoFactorChallengeController::class, 'verify'])->name('two-factor.verify')->middleware(['guest', 'throttle:two-factor']);
+Route::middleware('auth')->controller(Auth\TwoFactorController::class)->group(function () {
+    Route::get('/my/security', 'show')->name('security');
+    Route::post('/my/security/two-factor', 'enable')->name('two-factor.enable');
+    Route::post('/my/security/two-factor/confirm', 'confirm')->name('two-factor.confirm')->middleware('throttle:two-factor');
+    Route::delete('/my/security/two-factor', 'disable')->name('two-factor.disable');
+    Route::post('/my/security/recovery-codes', 'recoveryCodes')->name('two-factor.recovery-codes');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -124,7 +136,7 @@ Route::middleware('auth')->group(function () {
 | Admin panel (single central dashboard, permission based)
 |--------------------------------------------------------------------------
 */
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:dashboard.view'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:dashboard.view', \App\Http\Middleware\RequireTwoFactorForStaff::class])->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Course builder: levels → modules → lessons / quizzes → questions
@@ -174,6 +186,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:dashboard.view'
     Route::post('/campaigns/{campaign}/send', [Admin\ActionController::class, 'sendCampaign'])->name('campaigns.send')->middleware('can:notifications.manage');
     Route::post('/commissions/{commission}/status', [Admin\ActionController::class, 'commissionStatus'])->name('commissions.status')->middleware('can:affiliates.manage');
     Route::post('/users/{user}/impersonate', [Admin\ActionController::class, 'impersonate'])->name('users.impersonate')->middleware('can:roles.manage');
+    Route::post('/users/{user}/reset-two-factor', [Admin\ActionController::class, 'resetTwoFactor'])->name('users.reset-two-factor')->middleware('can:roles.manage');
 
     Route::middleware('can:support.manage')->controller(Admin\SupportController::class)->group(function () {
         Route::get('/tickets', 'index')->name('tickets.index');

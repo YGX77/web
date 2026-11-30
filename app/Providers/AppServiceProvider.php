@@ -7,7 +7,10 @@ use App\Models\Package;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -45,6 +48,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         \Illuminate\Support\Facades\Blade::if('feature', fn (string $key) => feature($key));
+
+        // Separate counters per purpose (the plain "throttle:n,m" shares one counter per IP across routes).
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip()));
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->route()?->getName().'|'.$request->session()->get('login.id', $request->user()?->id).'|'.$request->ip()));
 
         Paginator::defaultView('partials.pagination');
     }

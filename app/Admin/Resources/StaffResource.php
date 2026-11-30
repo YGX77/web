@@ -11,5 +11,5 @@ class StaffResource extends UserResource
 
     public static string $permission = 'staff.manage';
 
-    protected static bool $staff = true;
+    protected static string $mode = 'staff';
 }

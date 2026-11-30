@@ -111,6 +111,14 @@ class ResourceController extends Controller
         if ($record instanceof \App\Models\User && $record->id === $request->user()->id) {
             return back()->with('error', 'لا يمكنك حذف حسابك.');
         }
+        if ($record instanceof \App\Models\User && $record->isAdmin()) {
+            if (! $request->user()->isAdmin()) {
+                abort(403);
+            }
+            if (\App\Admin\Resources\UserResource::activeAdminsExcept($record->id) === 0) {
+                return back()->with('error', 'لا يمكن حذف آخر مدير نشط.');
+            }
+        }
         $record->delete();
         ActivityLog::record("delete:{$slug}", $record);
 

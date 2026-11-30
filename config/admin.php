@@ -9,6 +9,7 @@ return [
         'categories' => Resources\CategoryResource::class,
         'students' => Resources\UserResource::class,
         'staff' => Resources\StaffResource::class,
+        'admins' => Resources\AdminResource::class,
         'roles' => Resources\RoleResource::class,
         'enrollments' => Resources\EnrollmentResource::class,
         'packages' => Resources\PackageResource::class,
@@ -39,6 +40,7 @@ return [
         'المستخدمون' => [
             'المتدربون' => ['admin.resources.index', ['students'], 'students.manage'],
             'المدربون والمشرفون' => ['admin.resources.index', ['staff'], 'staff.manage'],
+            'المديرون' => ['admin.resources.index', ['admins'], 'roles.manage'],
             'الأدوار والصلاحيات' => ['admin.resources.index', ['roles'], 'roles.manage'],
         ],
         'المبيعات' => [
