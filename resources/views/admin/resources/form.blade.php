@@ -1,8 +1,9 @@
 @extends('layouts.admin', ['title' => ($record->exists ? 'تعديل ' : 'إضافة ').$resource::$singular])
+@section('actions')
+    @if($record->exists) @foreach($resource::actions($record) as $label => $url) @unless(str_starts_with($url, 'post:'))<a class="btn btn-outline btn-sm" href="{{ $url }}">{{ $label }}</a>@endunless @endforeach @endif
+    <a class="btn btn-ghost btn-sm" href="{{ route('admin.resources.index', $slug) }}">@include('partials.icon', ['name' => 'arrow', 'class' => 'icon-back']) {{ $resource::$label }}</a>
+@endsection
 @section('content')
-<p><a href="{{ route('admin.resources.index', $slug) }}">← {{ $resource::$label }}</a>
-    @if($record->exists) @foreach($resource::actions($record) as $label => $url) @unless(str_starts_with($url, 'post:')) · <a href="{{ $url }}">{{ $label }}</a> @endunless @endforeach @endif
-</p>
 <form method="post" enctype="multipart/form-data" class="box"
       action="{{ $record->exists ? route('admin.resources.update', [$slug, $record->getKey()]) : route('admin.resources.store', $slug) }}">
     @csrf
@@ -15,7 +16,7 @@
                 <h3 class="form-heading">{{ $field->label }}</h3>
                 @continue
             @endif
-            <div @class(['full' => $field->fullWidth])>
+            <div @class(['full' => $field->fullWidth, 'has-error' => $errors->has($name)])>
                 @if($field->type !== 'checkbox')<label for="f-{{ $name }}">{{ $field->label }}</label>@endif
                 @switch($field->type)
                     @case('textarea')
@@ -67,12 +68,16 @@
                         <input id="f-{{ $name }}" type="{{ in_array($field->type, ['email', 'url']) ? $field->type : 'text' }}" name="{{ $name }}" value="{{ $value }}" placeholder="{{ $field->placeholder }}">
                 @endswitch
                 @if($field->help)<div class="field-help">{{ $field->help }}</div>@endif
+                @error($name)<div class="field-error">{{ $message }}</div>@enderror
             </div>
         @endforeach
     </div>
-    <p><button class="btn">حفظ</button></p>
+    <div class="form-actions">
+        <button class="btn btn-navy">{{ $record->exists ? 'حفظ التعديلات' : 'إضافة '.$resource::$singular }}</button>
+        <a class="btn btn-ghost" href="{{ route('admin.resources.index', $slug) }}">إلغاء</a>
+    </div>
 </form>
 @if($record->exists && $record instanceof \App\Models\User && auth()->user()->can('roles.manage') && ! $record->isAdmin() && feature('impersonation'))
-    <form method="post" action="{{ route('admin.users.impersonate', $record) }}" class="section">@csrf<button class="btn btn-outline" data-confirm="الدخول بحساب هذا المستخدم؟">الدخول بحساب المستخدم (للدعم)</button></form>
+    <form method="post" action="{{ route('admin.users.impersonate', $record) }}" class="box" style="margin-top:24px"><p class="muted small" style="margin-top:0">للدعم الفني: تصفّح المنصة كما يراها هذا المستخدم.</p>@csrf<button class="btn btn-outline" data-confirm="الدخول بحساب هذا المستخدم؟">الدخول بحساب المستخدم (للدعم)</button></form>
 @endif
 @endsection

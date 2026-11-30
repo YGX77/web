@@ -1,15 +1,15 @@
 @extends('layouts.admin', ['title' => 'الميزات — تشغيل وإيقاف'])
 @section('content')
-<div class="alert info">
+<div class="alert info">@include('partials.icon', ['name' => 'info'])<div>
     أوقف أي ميزة لتختفي من الموقع وحسابات المتدربين ولوحة الإدارة وتتوقف وظائفها (روابطها تعطي «الصفحة غير موجودة»). البيانات المسجلة لا تُحذف، وتعود فور إعادة التشغيل.
     @if($offCount) <b>الميزات المتوقفة حالياً: {{ $offCount }}</b> @endif
-</div>
+</div></div>
 <form method="post" action="{{ route('admin.features.update') }}">
     @csrf @method('put')
     <div class="row" style="margin-bottom:16px">
-        <button class="btn">حفظ التغييرات</button>
+        <button class="btn btn-navy">حفظ التغييرات</button>
         <button type="button" class="btn btn-ghost btn-sm" data-check-all="1">تشغيل الكل</button>
-        <input type="search" placeholder="ابحث عن ميزة..." data-feature-search style="max-width:260px">
+        <div class="search-field" style="max-width:280px;flex:1">@include('partials.icon', ['name' => 'search'])<input type="search" placeholder="ابحث عن ميزة..." aria-label="ابحث عن ميزة" data-feature-search></div>
     </div>
     <div class="grid-2">
         @foreach($groupLabels as $groupKey => $groupLabel)
@@ -31,7 +31,7 @@
             </div>
         @endforeach
     </div>
-    <p class="section"><button class="btn">حفظ التغييرات</button></p>
+    <div class="form-actions"><button class="btn btn-navy">حفظ التغييرات</button></div>
 </form>
 @push('scripts')
 <script>

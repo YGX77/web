@@ -1,58 +1,87 @@
 @extends('layouts.app')
 @section('content')
-{{-- Hero --}}
-<section class="hero">
-    <div>
-        <span class="hero-pill">@include('partials.icon', ['name' => 'star']) {{ __('منهج · تدريب · تطوير') }}</span>
-        <h1>{{ __('رحلتك نحو النجاح') }} <span class="accent">{{ __('تبدأ من هنا.') }}</span></h1>
-        <p class="lead">{{ setting('home_intro', 'دورات وبرامج تدريبية عالية الجودة تبني مهاراتك وتطلق إمكاناتك — بالسرعة التي تناسبك.') }}</p>
-        <div class="hero-actions">
-            <a href="{{ route('courses.index') }}" class="btn btn-lg">{{ __('تصفح الدورات') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
-            @feature('founder')<a href="{{ route('founder') }}" class="btn btn-lg btn-ghost">@include('partials.icon', ['name' => 'play']) {{ __('تعرّف على الدكتور أحمد جاد') }}</a>@endfeature
+@php
+    $typeIcons = ['recorded' => 'video', 'live' => 'live', 'program' => 'layers'];
+    $catIcons = ['brain', 'chart', 'users', 'megaphone', 'calculator', 'heart', 'globe', 'flask', 'palette', 'code'];
+@endphp
+
+{{-- Hero: promise + a live preview of the institute's leading course --}}
+<section class="hero-band on-navy">
+    <div class="container hero">
+        <div>
+            <h1>{{ __('رحلتك نحو النجاح') }} <span class="accent">{{ __('تبدأ من هنا') }}</span></h1>
+            <p class="lead">{{ setting('home_intro', 'دورات وبرامج تدريبية عالية الجودة تبني مهاراتك وتطلق إمكاناتك — بالسرعة التي تناسبك.') }}</p>
+            <div class="hero-actions">
+                <a href="{{ route('courses.index') }}" class="btn btn-lg">{{ __('تصفح الدورات') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-dir'])</a>
+                @feature('founder')<a href="{{ route('founder') }}" class="btn btn-lg btn-outline">{{ __('تعرّف على الدكتور أحمد جاد') }}</a>@endfeature
+            </div>
+            @feature('home_search')
+            <form action="{{ route('courses.index') }}" class="hero-search" role="search">
+                <div class="search-field">@include('partials.icon', ['name' => 'search'])<input type="search" name="q" placeholder="{{ __('ابحث عن دورة أو برنامج...') }}" aria-label="{{ __('بحث') }}"></div>
+                <button class="btn btn-lg btn-navy" style="border-color:rgba(255,255,255,.2)">{{ __('بحث') }}</button>
+            </form>
+            @endfeature
+            @if($coursesCount > 0)
+            <div class="hero-proof">
+                <div><b>{{ number_format($coursesCount) }}</b>{{ __('دورة وبرنامج منشور') }}</div>
+                @if($lessonsCount > 0)<div><b>{{ number_format($lessonsCount) }}</b>{{ __('درس تعليمي') }}</div>@endif
+                @if($learnersCount > 0)<div><b>{{ number_format($learnersCount) }}</b>{{ __('متدرب مسجل') }}</div>@endif
+            </div>
+            @endif
         </div>
-        @feature('home_search')
-        <form action="{{ route('courses.index') }}" class="hero-search" role="search">
-            <input type="search" name="q" placeholder="{{ __('ابحث عن دورة أو برنامج...') }}" aria-label="{{ __('بحث') }}">
-            <button class="btn btn-ghost" aria-label="{{ __('بحث') }}">@include('partials.icon', ['name' => 'search'])</button>
-        </form>
-        @endfeature
-    </div>
-    <div class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 520 400" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="g-book" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16336a"/><stop offset="1" stop-color="#0a1d3d"/></linearGradient>
-                <linearGradient id="g-page" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbf7ee"/><stop offset="1" stop-color="#d9c9a6"/></linearGradient>
-                <linearGradient id="g-cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173a75"/><stop offset="1" stop-color="#0b2048"/></linearGradient>
-                <linearGradient id="g-tassel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c68a"/><stop offset="1" stop-color="#a8823e"/></linearGradient>
-            </defs>
-            <path d="M40 330c40-200 180-300 330-260" fill="none" stroke="#1a3563" stroke-width="2"/>
-            <path d="M120 70l6 14 14 6-14 6-6 14-6-14-14-6 14-6Z" fill="#c9a25a" opacity=".7"/>
-            <path d="M80 130l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#c9a25a" opacity=".5"/>
-            <ellipse cx="290" cy="352" rx="210" ry="22" fill="#000" opacity=".35"/>
-            {{-- books --}}
-            <rect x="110" y="268" width="330" height="70" rx="10" fill="url(#g-book)"/>
-            <rect x="120" y="280" width="140" height="46" rx="6" fill="url(#g-page)"/>
-            <path d="M126 292h128M126 303h128M126 314h128" stroke="#a8936a" stroke-width="1.4"/>
-            <rect x="150" y="212" width="290" height="62" rx="10" fill="url(#g-book)"/>
-            <rect x="160" y="224" width="120" height="40" rx="6" fill="url(#g-page)"/>
-            <path d="M166 236h108M166 246h108M166 256h108" stroke="#a8936a" stroke-width="1.4"/>
-            {{-- cap --}}
-            <path d="M240 168c0 36 25 52 70 52s70-16 70-52v-26H240Z" fill="#0d2550"/>
-            <path d="M150 120 310 62l160 58-160 58Z" fill="url(#g-cap)" stroke="#2a4a80" stroke-width="1.5"/>
-            <circle cx="310" cy="120" r="8" fill="#c9a25a"/>
-            <path d="M310 120c40 8 78 18 98 34v62" fill="none" stroke="#c9a25a" stroke-width="5" stroke-linecap="round"/>
-            <path d="M398 214h20l6 58c-10 6-22 6-32 0Z" fill="url(#g-tassel)"/>
-        </svg>
+
+        <div class="hero-preview">
+            @if($spotlight)
+                @php($lessons = $spotlight->levels->flatMap->modules->flatMap->lessons)
+                <span class="preview-tab">{{ $spotlight->is_featured ? __('الأكثر طلباً') : __('دورة مميزة') }}</span>
+                <article class="preview-card">
+                    <div class="thumb">
+                        @if($spotlight->thumbnail)
+                            <img src="{{ asset('storage/'.$spotlight->thumbnail) }}" alt="" width="640" height="340">
+                        @else
+                            <div class="thumb-placeholder thumb-{{ $spotlight->type }}">@include('partials.icon', ['name' => $typeIcons[$spotlight->type] ?? 'book'])</div>
+                        @endif
+                    </div>
+                    <div class="preview-body">
+                        <span class="tag">{{ $spotlight->category?->name ?? $spotlight->typeLabel() }}</span>
+                        <h3><a href="{{ route('courses.show', $spotlight) }}">{{ $spotlight->title }}</a></h3>
+                        <div class="preview-meta">
+                            @if($spotlight->instructor)<span>@include('partials.icon', ['name' => 'user']) {{ $spotlight->instructor->name }}</span>@endif
+                            @if($lessons->count())<span>@include('partials.icon', ['name' => 'list']) {{ $lessons->count() }} {{ __('درس') }}</span>@endif
+                            @if($h = $spotlight->hoursLabel())<span>@include('partials.icon', ['name' => 'clock']) {{ $h }}</span>@endif
+                        </div>
+                        @if($lessons->count())
+                            <div class="path path-compact">
+                                <ol class="preview-path">
+                                    @foreach($lessons->take(3) as $l)
+                                        <li><span class="node"></span><span>{{ $l->title }}</span>@if($l->is_preview && feature('lesson_preview'))<span class="li-meta"><span class="pill pill-free">{{ __('معاينة') }}</span></span>@endif</li>
+                                    @endforeach
+                                </ol>
+                            </div>
+                        @endif
+                        <div class="preview-foot">
+                            <span class="price">
+                                @if($spotlight->isFree())<strong>{{ __('مجاناً') }}</strong>
+                                @else<strong>{{ money($spotlight->effectivePrice(), $spotlight->currency) }}</strong>@if($spotlight->sale_price !== null && $spotlight->sale_price < $spotlight->price)<del>{{ money($spotlight->price, $spotlight->currency) }}</del>@endif
+                                @endif
+                            </span>
+                            <a href="{{ route('courses.show', $spotlight) }}" class="btn btn-navy">{{ __('تفاصيل الدورة') }}</a>
+                        </div>
+                    </div>
+                </article>
+            @endif
+        </div>
     </div>
 </section>
 
-{{-- Features strip --}}
+<div class="home">
+{{-- What the institute offers --}}
 @feature('home_features')
-<section class="features">
-    <div class="feature">@include('partials.icon', ['name' => 'zap'])<div><b>{{ __('وصول مرن') }}</b><span>{{ __('تعلّم في أي وقت يناسبك') }}</span></div></div>
-    <div class="feature">@include('partials.icon', ['name' => 'badge-check'])<div><b>{{ __('شهادات معتمدة') }}</b><span>{{ __('قابلة للتحقق برمز فريد') }}</span></div></div>
-    <div class="feature">@include('partials.icon', ['name' => 'devices'])<div><b>{{ __('من أي جهاز') }}</b><span>{{ __('الحاسوب أو الجوال أو اللوحي') }}</span></div></div>
-    <div class="feature">@include('partials.icon', ['name' => 'headset'])<div><b>{{ __('دعم ومتابعة') }}</b><span>{{ __('فريقنا معك خطوة بخطوة') }}</span></div></div>
+<section class="values" aria-label="{{ __('مزايا المنصة') }}">
+    <div class="value">@include('partials.icon', ['name' => 'layers'])<div><b>{{ __('دورات مسجلة ومباشرة') }}</b><span>{{ __('وبرامج متكاملة بمستويات ووحدات') }}</span></div></div>
+    @feature('certificates')<div class="value">@include('partials.icon', ['name' => 'badge-check'])<div><b>{{ __('شهادات قابلة للتحقق') }}</b><span>{{ __('برمز فريد يمكن لأي جهة التحقق منه') }}</span></div></div>@endfeature
+    <div class="value">@include('partials.icon', ['name' => 'devices'])<div><b>{{ __('تعلّم من أي جهاز') }}</b><span>{{ __('وتابع من حيث توقفت') }}</span></div></div>
+    <div class="value">@include('partials.icon', ['name' => 'headset'])<div><b>{{ __('دعم ومتابعة') }}</b><span>{{ __('فريق المعهد معك خطوة بخطوة') }}</span></div></div>
 </section>
 @endfeature
 
@@ -60,21 +89,20 @@
 @if(feature('home_categories'))
 <section class="section">
     <div class="section-head">
-        <div><div class="eyebrow">{{ __('استكشف المجالات') }}</div><h2>{{ __('اختر الدورة المناسبة لأهدافك') }}</h2></div>
+        <div><h2>{{ __('اختر المجال المناسب لأهدافك') }}</h2><p>{{ __('تصفح الدورات حسب المجال أو نوع البرنامج.') }}</p></div>
         <a href="{{ route('courses.index') }}" class="link-arrow">{{ __('كل الدورات') }}</a>
     </div>
-    @php($catIcons = ['brain', 'chart', 'users', 'megaphone', 'calculator', 'heart', 'globe', 'flask', 'palette', 'code'])
     <div class="categories">
         @foreach(feature('categories') ? $categories : [] as $i => $category)
             <a class="category" href="{{ route('courses.index', ['category' => $category->slug]) }}">
-                @include('partials.icon', ['name' => $catIcons[$i % count($catIcons)]])
-                <span>{{ $category->name }}</span>
+                <span class="cat-icon">@include('partials.icon', ['name' => $catIcons[$i % count($catIcons)]])</span>
+                <span><b>{{ $category->name }}</b><small>{{ $category->courses_count ? $category->courses_count.' '.__('دورة') : ($category->description ? \Illuminate\Support\Str::limit($category->description, 40) : __('قريباً')) }}</small></span>
             </a>
         @endforeach
         @foreach(\Illuminate\Support\Arr::only(\App\Models\Course::TYPES, app(\App\Support\Features::class)->courseTypes()) as $type => $label)
             <a class="category" href="{{ route('courses.index', ['type' => $type]) }}">
-                @include('partials.icon', ['name' => ['recorded' => 'video', 'live' => 'live', 'program' => 'layers'][$type]])
-                <span>{{ $label }}</span>
+                <span class="cat-icon">@include('partials.icon', ['name' => $typeIcons[$type]])</span>
+                <span><b>{{ $label }}</b><small>{{ __('حسب نوع البرنامج') }}</small></span>
             </a>
         @endforeach
     </div>
@@ -85,7 +113,7 @@
 @if($popular->isNotEmpty() && feature('home_popular'))
 <section class="section">
     <div class="section-head">
-        <div><div class="eyebrow">{{ __('الأكثر طلباً') }}</div><h2>{{ __('الدورات الأكثر شعبية') }}</h2></div>
+        <div><h2>{{ __('الدورات الأكثر طلباً') }}</h2><p>{{ __('اختيارات المتدربين في المعهد.') }}</p></div>
         <a href="{{ route('courses.index', ['sort' => 'popular']) }}" class="link-arrow">{{ __('عرض كل الدورات') }}</a>
     </div>
     <div class="course-grid">@foreach($popular as $course) @include('partials.course-card') @endforeach</div>
@@ -94,12 +122,51 @@
 
 {{-- Programs --}}
 @if($programs->isNotEmpty() && feature('home_programs'))
-<section class="section">
+<section class="band-white band-pad">
     <div class="section-head">
-        <div><div class="eyebrow">{{ __('مسارات متكاملة') }}</div><h2>{{ __('البرامج التدريبية المتكاملة') }}</h2></div>
+        <div><h2>{{ __('البرامج التدريبية المتكاملة') }}</h2><p>{{ __('مسارات متدرجة بمستويات ووحدات واختبارات، تنتهي بشهادة إتمام.') }}</p></div>
         <a href="{{ route('courses.index', ['type' => 'program']) }}" class="link-arrow">{{ __('كل البرامج') }}</a>
     </div>
     <div class="course-grid">@foreach($programs as $course) @include('partials.course-card') @endforeach</div>
+</section>
+@endif
+
+{{-- Why choose us: product capabilities only --}}
+<section class="band-navy band-pad on-navy">
+    <div class="why">
+        <div class="section-head" style="display:block">
+            <h2>{{ __('لماذا تتعلم مع المعهد الدولي جاد؟') }}</h2>
+            <p>{{ __('منصة صُممت لتتعلم بانتظام وتصل إلى نهاية البرنامج، لا لتجمع دورات لا تكملها.') }}</p>
+            <a href="{{ route('courses.index') }}" class="btn" style="margin-top:20px">{{ __('ابدأ التصفح') }}</a>
+        </div>
+        <div class="why-list">
+            <div class="why-item">@include('partials.icon', ['name' => 'layers'])<h3>{{ __('محتوى منظم ومتدرج') }}</h3><p>{{ __('مستويات ووحدات ودروس واختبارات، مع تتبع واضح لتقدمك.') }}</p></div>
+            @feature('live_sessions')<div class="why-item">@include('partials.icon', ['name' => 'live'])<h3>{{ __('محاضرات مباشرة وتسجيلاتها') }}</h3><p>{{ __('يظهر رابط الحضور قبل الموعد، والتسجيل متاح بعد المحاضرة.') }}</p></div>@endfeature
+            @feature('certificates')<div class="why-item">@include('partials.icon', ['name' => 'award'])<h3>{{ __('شهادة إتمام موثقة') }}</h3><p>{{ __('تصدر عند استيفاء شروط الدورة، ويمكن التحقق منها برمزها.') }}</p></div>@endfeature
+            <div class="why-item">@include('partials.icon', ['name' => 'card'])<h3>{{ __('طرق دفع مرنة') }}</h3><p>{{ __('دفع إلكتروني أو تحويل بنكي، مع إمكانية التقسيط لبعض البرامج.') }}</p></div>
+        </div>
+    </div>
+</section>
+
+{{-- Instructor highlight --}}
+@if($instructor && feature('founder'))
+<section class="section">
+    <div class="instructor">
+        @if($instructor->avatar)
+            <img src="{{ asset('storage/'.$instructor->avatar) }}" alt="{{ $instructor->name }}" class="avatar avatar-xl">
+        @else
+            <span class="avatar avatar-xl" aria-hidden="true">{{ mb_substr($instructor->name, 0, 1) }}</span>
+        @endif
+        <div>
+            <h3>{{ $instructor->name }}</h3>
+            @if($instructor->headline)<div class="role">{{ $instructor->headline }}</div>@endif
+            @if($instructor->bio)<p class="lead" style="max-width:68ch">{{ \Illuminate\Support\Str::limit($instructor->bio, 320) }}</p>@endif
+            <div class="row">
+                <span class="tag">{{ $instructor->teaching_courses_count }} {{ __('دورة منشورة') }}</span>
+                <a href="{{ route('founder') }}" class="link-arrow">{{ __('اقرأ السيرة الكاملة') }}</a>
+            </div>
+        </div>
+    </div>
 </section>
 @endif
 
@@ -107,7 +174,7 @@
 @if($events->isNotEmpty() && feature('home_events'))
 <section class="section">
     <div class="section-head">
-        <div><div class="eyebrow">{{ __('لقاءات مباشرة') }}</div><h2>{{ __('الفعاليات القادمة') }}</h2></div>
+        <div><h2>{{ __('الفعاليات القادمة') }}</h2><p>{{ __('لقاءات وندوات مباشرة مع المعهد.') }}</p></div>
         <a href="{{ route('events.index') }}" class="link-arrow">{{ __('كل الفعاليات') }}</a>
     </div>
     <div class="grid">
@@ -121,20 +188,50 @@
 </section>
 @endif
 
-{{-- Testimonials --}}
+{{-- Testimonials (approved and featured only) --}}
 @if($testimonials->isNotEmpty() && feature('home_testimonials'))
 <section class="section">
     <div class="section-head">
-        <div><div class="eyebrow">{{ __('قصص نجاح') }}</div><h2>{{ __('ماذا يقول متدربونا') }}</h2></div>
+        <div><h2>{{ __('ماذا يقول متدربونا') }}</h2><p>{{ __('آراء منشورة بعد مراجعة المعهد.') }}</p></div>
         <a href="{{ route('testimonials.index') }}" class="link-arrow">{{ __('المزيد من الآراء') }}</a>
     </div>
     <div class="grid">
         @foreach($testimonials as $t)
             <blockquote class="quote">
-                <div class="stars">{{ str_repeat('★', $t->rating) }}</div>
-                <p>"{{ $t->body }}"</p>
-                <footer>— {{ $t->name }}{{ $t->title ? '، '.$t->title : '' }}</footer>
+                <div class="stars" aria-label="{{ $t->rating }} / 5">@for($s = 0; $s < $t->rating; $s++)@include('partials.icon', ['name' => 'star'])@endfor</div>
+                <p>{{ $t->body }}</p>
+                <footer><span class="avatar" aria-hidden="true">{{ mb_substr($t->name, 0, 1) }}</span><span><b>{{ $t->name }}</b>{{ $t->title }}</span></footer>
             </blockquote>
+        @endforeach
+    </div>
+</section>
+@endif
+
+{{-- Numbers straight from the database; zero values are not shown --}}
+@php($numbers = array_filter([
+    [__('دورة وبرنامج'), $coursesCount],
+    [__('درس تعليمي'), $lessonsCount],
+    [__('متدرب مسجل'), $learnersCount],
+    [__('شهادة صادرة'), $certificatesCount],
+], fn ($n) => $n[1] > 0))
+@if(count($numbers) >= 2)
+<section class="section">
+    <div class="stat-row" style="grid-template-columns:repeat({{ count($numbers) }},1fr)">
+        @foreach($numbers as [$label, $value])<div><b>{{ number_format($value) }}</b><span>{{ $label }}</span></div>@endforeach
+    </div>
+</section>
+@endif
+
+{{-- FAQ --}}
+@if($faqs->isNotEmpty())
+<section class="section">
+    <div class="section-head">
+        <div><h2>{{ __('الأسئلة الشائعة') }}</h2><p>{{ __('إجابات سريعة قبل أن تبدأ.') }}</p></div>
+        <a href="{{ route('faq') }}" class="link-arrow">{{ __('كل الأسئلة') }}</a>
+    </div>
+    <div class="faq-list">
+        @foreach($faqs as $faq)
+            <details><summary>{{ $faq->question }}</summary><div class="answer">{!! nl2br(e($faq->answer)) !!}</div></details>
         @endforeach
     </div>
 </section>
@@ -144,34 +241,31 @@
 @if($posts->isNotEmpty() && feature('home_blog'))
 <section class="section">
     <div class="section-head">
-        <div><div class="eyebrow">{{ __('المدونة') }}</div><h2>{{ __('أحدث المقالات') }}</h2></div>
+        <div><h2>{{ __('أحدث المقالات') }}</h2></div>
         <a href="{{ route('blog.index') }}" class="link-arrow">{{ __('كل المقالات') }}</a>
     </div>
-    <div class="grid">@foreach($posts as $post)<a class="box" href="{{ route('blog.show', $post) }}"><h3>{{ $post->title }}</h3><p class="muted small" style="margin:0">{{ $post->excerpt }}</p></a>@endforeach</div>
+    <div class="grid">@foreach($posts as $post)<a class="box event-card" style="display:block" href="{{ route('blog.show', $post) }}"><h3 style="margin-top:0">{{ $post->title }}</h3><p class="muted small" style="margin:0">{{ $post->excerpt }}</p></a>@endforeach</div>
 </section>
 @endif
 
-{{-- CTA --}}
+{{-- Closing call to action --}}
 @feature('home_cta')
-<section class="section cta-band">
-    <h2>{{ __('مستعد لبدء رحلة التعلم؟') }}</h2>
-    <p>{{ __('انضم إلى متدربي المعهد وخذ الخطوة الأولى نحو أهدافك.') }}</p>
-    <div class="row" style="justify-content:center">
-        @auth
-            <a href="{{ route('courses.index') }}" class="btn btn-lg">{{ __('تصفح الدورات') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
-        @elseif(feature('registration'))
-            <a href="{{ route('register') }}" class="btn btn-lg">{{ __('أنشئ حسابك مجاناً') }} @include('partials.icon', ['name' => 'arrow', 'class' => 'icon-arrow'])</a>
-        @endauth
-        @feature('certificate_verify')<a href="{{ route('certificates.verify') }}" class="btn btn-lg btn-ghost">{{ __('التحقق من شهادة') }}</a>@endfeature
-    </div>
-    @if($learnersCount > 0)
-        <div class="learners">
-            <div class="avatars">
-                <span style="background:#e3c68a">م</span><span style="background:#93c5fd">س</span><span style="background:#86efac">خ</span>
-            </div>
-            <div><b>+{{ number_format($learnersCount) }}</b><small>{{ __('متدرب نشط') }} · {{ $coursesCount }} {{ __('دورة') }}</small></div>
+<section class="section">
+    <div class="cta-band">
+        <div style="position:relative;z-index:1">
+            <h2>{{ __('مستعد لبدء رحلة التعلم؟') }}</h2>
+            <p>{{ __('أنشئ حسابك واختر دورتك الأولى، وتابع تقدمك حتى تحصل على شهادتك.') }}</p>
         </div>
-    @endif
+        <div class="row on-navy">
+            @auth
+                <a href="{{ route('courses.index') }}" class="btn btn-lg">{{ __('تصفح الدورات') }}</a>
+            @elseif(feature('registration'))
+                <a href="{{ route('register') }}" class="btn btn-lg">{{ __('أنشئ حسابك مجاناً') }}</a>
+            @endauth
+            @feature('certificate_verify')<a href="{{ route('certificates.verify') }}" class="btn btn-lg btn-outline">{{ __('التحقق من شهادة') }}</a>@endfeature
+        </div>
+    </div>
 </section>
 @endfeature
+</div>
 @endsection

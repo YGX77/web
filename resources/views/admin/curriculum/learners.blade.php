@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['title' => 'متدربو: '.$course->title])
+@section('actions')<a class="btn btn-ghost btn-sm" href="{{ route('admin.curriculum', $course) }}">@include('partials.icon', ['name' => 'arrow', 'class' => 'icon-back']) المنهج</a>@endsection
 @section('content')
-<p><a href="{{ route('admin.curriculum', $course) }}">← المنهج</a></p>
 <form class="filters"><input type="search" name="q" value="{{ request('q') }}" placeholder="بحث بالاسم أو البريد"><button class="btn btn-outline">بحث</button></form>
 <div class="table-wrap"><table>
     <tr><th>المتدرب</th><th>الحالة</th><th>التقدم</th><th>آخر نشاط</th>@foreach($quizzes as $q)<th>{{ $q->title }}</th>@endforeach<th>اكتمل</th>@if(auth()->user()->can('certificates.manage') && feature('certificates'))<th></th>@endif</tr>

@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['title' => $lesson->exists ? 'تعديل درس: '.$lesson->title : 'درس جديد في '.$module->title])
+@section('actions')@if($lesson->exists)<a class="btn btn-outline btn-sm" href="{{ route('learn.lesson', [$course, $lesson]) }}" target="_blank">@include('partials.icon', ['name' => 'external']) معاينة</a>@endif<a class="btn btn-ghost btn-sm" href="{{ route('admin.curriculum', $course) }}">@include('partials.icon', ['name' => 'arrow', 'class' => 'icon-back']) منهج {{ $course->title }}</a>@endsection
 @section('content')
-<p><a href="{{ route('admin.curriculum', $course) }}">← منهج {{ $course->title }}</a> @if($lesson->exists) · <a href="{{ route('learn.lesson', [$course, $lesson]) }}" target="_blank">معاينة</a>@endif</p>
 <form method="post" action="{{ $lesson->exists ? route('admin.lessons.update', $lesson) : route('admin.lessons.store', $module) }}" class="box">
     @csrf @if($lesson->exists) @method('put') @endif
     <div class="form-grid">
@@ -28,7 +28,7 @@
         <div><label>متاح بعد (أيام من التسجيل)</label><input type="number" name="drip_days" value="{{ old('drip_days', $lesson->drip_days) }}"><div class="field-help">فارغ = متاح فوراً</div></div>
         <div><label class="checkbox"><input type="checkbox" name="is_preview" value="1" @checked(old('is_preview', $lesson->is_preview))> معاينة مجانية لغير المسجلين</label></div>
     </div>
-    <p><button class="btn">حفظ الدرس</button></p>
+    <div class="form-actions"><button class="btn btn-navy">حفظ الدرس</button></div>
 </form>
 
 @if($lesson->exists)
